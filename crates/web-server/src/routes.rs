@@ -17,9 +17,12 @@ use tower_http::{
     services::{ServeDir, ServeFile},
     trace::TraceLayer,
 };
-use web_app::{App, pages::repos::ReposFetcher, shell};
+use web_app::{App, pages::repos::ReposFetcher};
 
-use crate::{github::RepoService, security::add_security_headers};
+use crate::{
+    github::RepoService,
+    security::{add_security_headers, shell_with_csp},
+};
 
 /// Shared application state injected into Axum handlers and Leptos routes.
 #[derive(Clone)]
@@ -91,9 +94,9 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
         .route_service("/robots.txt", ServeFile::new(assets_dir.join("robots.txt")))
         .leptos_routes_with_context(&state, routes, provide_ctx, {
             let opts = leptos_options.clone();
-            move || shell(opts.clone())
+            move || shell_with_csp(opts.clone())
         })
-        .fallback(file_and_error_handler::<AppState, _>(shell))
+        .fallback(file_and_error_handler::<AppState, _>(shell_with_csp))
         .with_state(state)
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http())

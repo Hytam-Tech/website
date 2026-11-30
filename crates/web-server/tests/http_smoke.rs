@@ -171,3 +171,23 @@ async fn theme_cookie_sets_ssr_html_class() {
     let html = String::from_utf8_lossy(&bytes);
     assert!(html.contains("class=\"theme-gruvbox\""));
 }
+
+#[tokio::test]
+async fn ssr_csp_header_matches_leptos_script_nonce() {
+    let (status, headers, body) = get_text(test_app(), "/members").await;
+    assert_eq!(status, StatusCode::OK);
+    let csp = headers
+        .get("content-security-policy")
+        .expect("CSP header present")
+        .to_str()
+        .unwrap();
+    let marker = "nonce=\"";
+    let start = body.find(marker).expect("Leptos script nonce in HTML") + marker.len();
+    let end = body[start..].find('"').expect("closing quote");
+    let nonce = &body[start..start + end];
+    assert!(
+        csp.contains(&format!("'nonce-{nonce}'")),
+        "CSP {csp} missing 'nonce-{nonce}'"
+    );
+    assert!(!csp.contains("'unsafe-inline'"));
+}
