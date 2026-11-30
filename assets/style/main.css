@@ -715,6 +715,31 @@ kbd {
 .swatch--5 { background: var(--accent); }
 .swatch--6 { background: var(--fg); }
 
+.neofetch-logo {
+  margin: 0;
+  color: var(--accent-2);
+  font-size: 0.85rem;
+  line-height: 1.15;
+  white-space: pre;
+}
+
+.neofetch-title {
+  margin: 0;
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.neofetch-sep {
+  margin: 0 0 0.4rem 0;
+  color: var(--fg-muted);
+}
+
+.neofetch-palette {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
 /* --- Window 2:repos (git log --oneline + tree) --- */
 
 .repos-toolbar {

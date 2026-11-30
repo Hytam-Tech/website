@@ -277,10 +277,13 @@ pub fn MembersPage() -> impl IntoView {
 #[component]
 fn MemberDetailPane(pid: u16, member: Member, neofetch: bool) -> impl IntoView {
     let handle = StoredValue::new(member.github.clone());
-    let gh_profile_res = Resource::new(move || handle.get_value(), |h| get_member_profile(h));
+    let gh_profile_res = Resource::new(move || handle.get_value(), get_member_profile);
 
     let prompt = if neofetch {
-        format!("{}@hytam:~$ neofetch", member.github)
+        format!(
+            "{}@hytam:~$ neofetch --member {}",
+            member.github, member.github
+        )
     } else {
         format!("{}@hytam:~$ cat profile.txt", member.github)
     };
@@ -290,47 +293,53 @@ fn MemberDetailPane(pid: u16, member: Member, neofetch: bool) -> impl IntoView {
 
     view! {
         <div class="member-detail-inner">
-            <div>
-                <p class="tmux-prompt">{prompt}</p>
-                {if neofetch {
-                    view! { <MemberNeofetch pid=pid member=member.clone()/> }.into_any()
-                } else {
-                    view! { <MemberProfileCard pid=pid member=member.clone()/> }.into_any()
-                }}
-            </div>
+            <p class="tmux-prompt">{prompt}</p>
+            {if neofetch {
+                view! {
+                    <MemberNeofetch pid=pid member=member.clone() gh_profile_res=gh_profile_res/>
+                }
+                .into_any()
+            } else {
+                view! {
+                    <>
+                        <MemberProfileCard pid=pid member=member.clone()/>
 
-            <div class="gh-card-section">
-                <p class="tmux-prompt">{format!("$ gh user view {gh_handle}")}</p>
-                <Suspense fallback=move || view! { <p class="tmux-muted">"fetching github profile..."</p> }>
-                    {move || {
-                        gh_profile_res.get().map(|res| match res {
-                            Ok(Some(gh)) => view! { <GitHubProfileSummary profile=gh/> }.into_any(),
-                            _ => view! { <p class="tmux-muted">"GitHub stats tidak tersedia."</p> }.into_any(),
-                        })
-                    }}
-                </Suspense>
-            </div>
+                        <div class="gh-card-section">
+                            <p class="tmux-prompt">{format!("$ gh user view {gh_handle}")}</p>
+                            <Suspense fallback=move || view! { <p class="tmux-muted">"fetching github profile..."</p> }>
+                                {move || {
+                                    gh_profile_res.get().map(|res| match res {
+                                        Ok(Some(gh)) => view! { <GitHubProfileSummary profile=gh/> }.into_any(),
+                                        _ => view! { <p class="tmux-muted">"GitHub stats tidak tersedia."</p> }.into_any(),
+                                    })
+                                }}
+                            </Suspense>
+                        </div>
 
-            <div class="heatmap-section" aria-label="Grafik aktivitas GitHub">
-                <div class="heatmap-head">
-                    <span class="tmux-muted">"contributions (20w)"</span>
-                    <div class="heatmap-legend" aria-hidden="true">
-                        <span class="tmux-muted">"Less"</span>
-                        <span class="heat-cell heat-0"/>
-                        <span class="heat-cell heat-1"/>
-                        <span class="heat-cell heat-2"/>
-                        <span class="heat-cell heat-3"/>
-                        <span class="heat-cell heat-4"/>
-                        <span class="tmux-muted">"More"</span>
-                    </div>
-                </div>
-                <div class="heatmap-grid" aria-hidden="true">
-                    {heatmap_cells
-                        .into_iter()
-                        .map(|lvl| view! { <span class=format!("heat-cell heat-{lvl}")/> })
-                        .collect_view()}
-                </div>
-            </div>
+                        <div class="heatmap-section" aria-label="Grafik aktivitas GitHub">
+                            <div class="heatmap-head">
+                                <span class="tmux-muted">"contributions (20w)"</span>
+                                <div class="heatmap-legend" aria-hidden="true">
+                                    <span class="tmux-muted">"Less"</span>
+                                    <span class="heat-cell heat-0"/>
+                                    <span class="heat-cell heat-1"/>
+                                    <span class="heat-cell heat-2"/>
+                                    <span class="heat-cell heat-3"/>
+                                    <span class="heat-cell heat-4"/>
+                                    <span class="tmux-muted">"More"</span>
+                                </div>
+                            </div>
+                            <div class="heatmap-grid" aria-hidden="true">
+                                {heatmap_cells
+                                    .into_iter()
+                                    .map(|lvl| view! { <span class=format!("heat-cell heat-{lvl}")/> })
+                                    .collect_view()}
+                            </div>
+                        </div>
+                    </>
+                }
+                .into_any()
+            }}
 
             <div class="member-actions">
                 <a
@@ -486,39 +495,78 @@ fn MemberProfileCard(pid: u16, member: Member) -> impl IntoView {
 }
 
 #[component]
-fn MemberNeofetch(pid: u16, member: Member) -> impl IntoView {
+fn MemberNeofetch(
+    pid: u16,
+    member: Member,
+    gh_profile_res: Resource<Result<Option<GitHubUserProfile>, ServerFnError>>,
+) -> impl IntoView {
     let initials = member_initials(&member.display_name);
-    let ascii_emblem =
-        format!("   /\\_/\\\n  ( o.o )  {initials}\n   > ^ <   HYTAM-TECH\n  /|   |\\\n (_|   |_)");
+    let ferris = format!(
+        "    _~^~^~_\n\\) /  o o  \\ (/\n  '_   -   _'\n  / '-----' \\\n /   {initials:^4}    \\\n|  HYTAM-HQ  |\n \\  RUST-RS /\n  '--------'\n    ||  ||\n   _||  ||_"
+    );
+    let header = format!("{}@hytam-hq", member.github);
+    let sep = "-".repeat(header.len().max(16));
 
     view! {
         <div class="neofetch-grid">
-            <pre class="tmux-ascii" aria-hidden="true">{ascii_emblem}</pre>
-            <dl class="neofetch-specs">
-                <div><dt>"User"</dt><dd>{format!("{}@hytam-hq", member.github)}</dd></div>
-                <div><dt>"Name"</dt><dd>{member.display_name}</dd></div>
-                <div><dt>"Role"</dt><dd>{format!("{} (PID {pid})", member.role)}</dd></div>
-                <div><dt>"OS"</dt><dd>"HytamOS (Rust On TOP!)"</dd></div>
-                <div><dt>"Stack"</dt><dd>{member.stack.join(" · ")}</dd></div>
-                <div><dt>"Load"</dt><dd>{format!("CPU {:.1}% | MEM {:.1}%", member.cpu_pct, member.mem_pct)}</dd></div>
-                <div><dt>"Status"</dt><dd>{member.status_joke}</dd></div>
-                <div>
-                    <dt>"GitHub"</dt>
-                    <dd>
-                        <a href=member.links.github target="_blank" rel="noopener noreferrer">
-                            {format!("github.com/{}", member.github)}
-                        </a>
-                    </dd>
+            <pre class="neofetch-logo" aria-hidden="true">{ferris}</pre>
+            <div>
+                <p class="neofetch-title">{header}</p>
+                <p class="neofetch-sep">{sep}</p>
+                <dl class="neofetch-specs">
+                    <div><dt>"Name"</dt><dd>{member.display_name}</dd></div>
+                    <div><dt>"Role"</dt><dd>{format!("{} (PID {pid})", member.role)}</dd></div>
+                    <div><dt>"OS"</dt><dd>"HytamOS (Rust On TOP!)"</dd></div>
+                    <div><dt>"Kernel"</dt><dd>"rustc 1.100.1-x86_64"</dd></div>
+                    <div><dt>"WM"</dt><dd>"tmux-rs (hytam session)"</dd></div>
+                    <div><dt>"Stack"</dt><dd>{member.stack.join(" · ")}</dd></div>
+                    <div><dt>"Load"</dt><dd>{format!("CPU {:.1}% | MEM {:.1}%", member.cpu_pct, member.mem_pct)}</dd></div>
+                    <div>
+                        <dt>"GitHub"</dt>
+                        <dd>
+                            <Suspense fallback=move || view! { <span class="tmux-muted">"..."</span> }>
+                                {move || {
+                                    gh_profile_res.get().map(|res| match res {
+                                        Ok(Some(gh)) => format!(
+                                            "{} repos · {} followers · {} following",
+                                            gh.public_repos, gh.followers, gh.following
+                                        ),
+                                        _ => "offline".to_string(),
+                                    })
+                                }}
+                            </Suspense>
+                        </dd>
+                    </div>
+                    <div><dt>"Status"</dt><dd>{member.status_joke}</dd></div>
+                    <div><dt>"Bio"</dt><dd>{member.bio_one_liner_meme}</dd></div>
+                    <div>
+                        <dt>"URL"</dt>
+                        <dd>
+                            <a href=member.links.github target="_blank" rel="noopener noreferrer">
+                                {format!("github.com/{}", member.github)}
+                            </a>
+                        </dd>
+                    </div>
+                </dl>
+                <div class="neofetch-palette" aria-hidden="true">
+                    <div class="neofetch-swatches">
+                        <span class="swatch swatch--1"/>
+                        <span class="swatch swatch--2"/>
+                        <span class="swatch swatch--3"/>
+                        <span class="swatch swatch--4"/>
+                        <span class="swatch swatch--5"/>
+                        <span class="swatch swatch--6"/>
+                    </div>
+                    <div class="neofetch-swatches">
+                        <span class="swatch swatch--6"/>
+                        <span class="swatch swatch--5"/>
+                        <span class="swatch swatch--4"/>
+                        <span class="swatch swatch--3"/>
+                        <span class="swatch swatch--2"/>
+                        <span class="swatch swatch--1"/>
+                    </div>
                 </div>
-            </dl>
-        </div>
-        <div class="neofetch-swatches" aria-hidden="true">
-            <span class="swatch swatch--1"/>
-            <span class="swatch swatch--2"/>
-            <span class="swatch swatch--3"/>
-            <span class="swatch swatch--4"/>
-            <span class="swatch swatch--5"/>
-            <span class="swatch swatch--6"/>
+            </div>
         </div>
     }
 }
