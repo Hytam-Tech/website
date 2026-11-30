@@ -68,6 +68,11 @@ pub fn App() -> impl IntoView {
         <Stylesheet id="hytam-main" href="/style/main.css"/>
         <Title text="Hytam Tech — Rust On TOP!"/>
         <Meta name="description" content="Website resmi Hytam Tech bertema sesi tmux Linux, ditulis full Rust."/>
+        <Meta name="theme-color" content="#000000"/>
+        <Meta property="og:title" content="Hytam Tech — Rust On TOP!"/>
+        <Meta property="og:description" content="Sesi tmux markas Hytam Tech: 9 Rustacean Ngawi, GitHub repos, meme log, dan panduan kontribusi."/>
+        <Meta property="og:type" content="website"/>
+        <Meta name="twitter:card" content="summary_large_image"/>
 
         <Router>
             <TmuxShell/>

@@ -3,7 +3,9 @@ use std::{path::Path, sync::Arc};
 use axum::{
     Json, Router,
     extract::{FromRef, State},
+    http::header,
     middleware,
+    response::IntoResponse,
     routing::get,
 };
 use content::ContentBundle;
@@ -12,11 +14,7 @@ use leptos_axum::{
     LeptosRoutes, file_and_error_handler, generate_route_list, handle_server_fns_with_context,
 };
 use serde::Serialize;
-use tower_http::{
-    compression::CompressionLayer,
-    services::{ServeDir, ServeFile},
-    trace::TraceLayer,
-};
+use tower_http::{compression::CompressionLayer, services::ServeDir, trace::TraceLayer};
 use web_app::{
     App,
     pages::{contribute::DocFetcher, members::UserProfileFetcher, repos::ReposFetcher},
@@ -24,7 +22,7 @@ use web_app::{
 
 use crate::{
     github::RepoService,
-    security::{add_security_headers, shell_with_csp},
+    security::{add_security_headers, attach_rate_limit, shell_with_csp},
 };
 
 /// Shared application state injected into Axum handlers and Leptos routes.
@@ -33,6 +31,8 @@ pub struct AppState {
     pub leptos_options: LeptosOptions,
     pub content: Arc<ContentBundle>,
     pub repos: Arc<RepoService>,
+    pub base_url: String,
+    pub rate_limit_burst: u32,
 }
 
 // Manual impl: axum's `FromRef` derive needs the `macros` feature, not worth a feature flag.
@@ -61,10 +61,48 @@ async fn healthz(State(state): State<AppState>) -> Json<HealthResponse> {
     })
 }
 
+async fn sitemap_xml(State(state): State<AppState>) -> impl IntoResponse {
+    let base = &state.base_url;
+    let mut xml = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
+    );
+    for path in [
+        "/",
+        "/members",
+        "/repos",
+        "/about",
+        "/memes",
+        "/contribute",
+        "/security",
+    ] {
+        xml.push_str(&format!("  <url><loc>{base}{path}</loc></url>\n"));
+    }
+    for member in &state.content.members {
+        xml.push_str(&format!(
+            "  <url><loc>{base}/members/{}</loc></url>\n",
+            member.github
+        ));
+    }
+    xml.push_str("</urlset>\n");
+    (
+        [(header::CONTENT_TYPE, "application/xml; charset=utf-8")],
+        xml,
+    )
+}
+
+async fn robots_txt(State(state): State<AppState>) -> impl IntoResponse {
+    let body = format!(
+        "User-agent: *\nAllow: /\n\nSitemap: {}/sitemap.xml\n",
+        state.base_url
+    );
+    ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], body)
+}
+
 /// Builds the full Axum router with SSR routes, static assets, `/healthz`, and middleware.
 pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
     let routes = generate_route_list(App);
     let leptos_options = state.leptos_options.clone();
+    let burst = state.rate_limit_burst;
     let members = Arc::new(state.content.members.clone());
     let memes = Arc::new(state.content.memes.clone());
     let about_html = Arc::new(state.content.about_html.clone());
@@ -97,8 +135,10 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
         provide_context(doc_fetcher.clone());
     };
 
-    Router::new()
+    let router = Router::new()
         .route("/healthz", get(healthz))
+        .route("/sitemap.xml", get(sitemap_xml))
+        .route("/robots.txt", get(robots_txt))
         .route(
             "/api/{*fn_name}",
             get({
@@ -114,13 +154,14 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
         .nest_service("/fonts", ServeDir::new(assets_dir.join("fonts")))
         // `/memes` is a Leptos page, so meme images live under `/media/memes`.
         .nest_service("/media/memes", ServeDir::new(assets_dir.join("memes")))
-        .route_service("/robots.txt", ServeFile::new(assets_dir.join("robots.txt")))
         .leptos_routes_with_context(&state, routes, provide_ctx, {
             let opts = leptos_options.clone();
             move || shell_with_csp(opts.clone())
         })
         .fallback(file_and_error_handler::<AppState, _>(shell_with_csp))
-        .with_state(state)
+        .with_state(state);
+
+    attach_rate_limit(router, burst)
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http())
         .layer(middleware::from_fn(add_security_headers))

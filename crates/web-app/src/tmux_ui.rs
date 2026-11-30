@@ -172,7 +172,8 @@ pub fn TmuxShell() -> impl IntoView {
 
     view! {
         <div class="tmux-viewport">
-            <main class="tmux-panes" aria-label="Hytam Tech terminal workspace">
+            <a href="#main-content" class="skip-link">"Langsung ke konten"</a>
+            <main id="main-content" class="tmux-panes" aria-label="Hytam Tech terminal workspace">
                 {move || match panes.get() {
                     (_, Some(focus)) => view! { <Pane id=focus/> }.into_any(),
                     (layout, None) => render_node(&layout),
@@ -266,7 +267,9 @@ fn StatusBar() -> impl IntoView {
                         .collect_view()}
                 </div>
             </div>
-            <span class="tmux-notice" role="status">{move || tmux.notice.get()}</span>
+            <span class="tmux-notice" role="status" aria-live="polite">
+                {move || tmux.notice.get()}
+            </span>
             <div class="tmux-status-keys">
                 <button
                     type="button"

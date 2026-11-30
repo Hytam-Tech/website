@@ -13,7 +13,7 @@ use web_server::{
     routes::{AppState, build_router},
 };
 
-fn test_app() -> axum::Router {
+fn test_app_with_burst(rate_limit_burst: u32) -> axum::Router {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let bundle = Arc::new(load_from_dir(&root.join("data")).expect("data dir should load"));
     let allowed_handles = bundle.members.iter().map(|m| m.github.clone()).collect();
@@ -32,8 +32,14 @@ fn test_app() -> axum::Router {
         leptos_options,
         content: bundle,
         repos,
+        base_url: "https://hytam.tech".to_string(),
+        rate_limit_burst,
     };
     build_router(state, &root.join("assets"))
+}
+
+fn test_app() -> axum::Router {
+    test_app_with_burst(60)
 }
 
 async fn get_text(app: axum::Router, uri: &str) -> (StatusCode, http::HeaderMap, String) {
@@ -235,4 +241,62 @@ async fn phase6_about_memes_contribute_and_security_render() {
     assert!(sec_body.contains("Security Policy"));
     assert!(sec_body.contains("offline-fallback"));
     assert!(sec_body.contains("advisories/new"));
+}
+
+#[tokio::test]
+async fn seo_sitemap_og_skip_link_and_home_mascot_intact() {
+    let (sm_status, sm_headers, sm_body) = get_text(test_app(), "/sitemap.xml").await;
+    assert_eq!(sm_status, StatusCode::OK);
+    assert!(
+        sm_headers
+            .get(http::header::CONTENT_TYPE)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .contains("application/xml")
+    );
+    assert!(sm_body.contains("https://hytam.tech/members/luciaans"));
+    assert!(sm_body.contains("https://hytam.tech/security"));
+
+    let (_, _, home_body) = get_text(test_app(), "/").await;
+    assert!(home_body.contains("og:title"));
+    assert!(home_body.contains("skip-link"));
+    assert!(home_body.contains("/media/memes/hytam-mascot.png"));
+}
+
+#[tokio::test]
+async fn rate_limiter_enforces_429_on_burst() {
+    let app = test_app_with_burst(2);
+    let r1 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/healthz")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let r2 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/healthz")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let r3 = app
+        .oneshot(
+            Request::builder()
+                .uri("/healthz")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(r1.status(), StatusCode::OK);
+    assert_eq!(r2.status(), StatusCode::OK);
+    assert_eq!(r3.status(), StatusCode::TOO_MANY_REQUESTS);
 }

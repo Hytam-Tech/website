@@ -8,6 +8,8 @@ pub struct AppConfig {
     pub assets_dir: PathBuf,
     pub github_token: Option<String>,
     pub repo_cache_ttl_secs: u64,
+    pub base_url: String,
+    pub rate_limit_burst: u32,
 }
 
 impl AppConfig {
@@ -28,6 +30,13 @@ impl AppConfig {
         let repo_cache_ttl_secs: u64 = env::var("HYTAM_REPO_CACHE_TTL_SECS")
             .unwrap_or_else(|_| "900".to_string())
             .parse()?;
+        let base_url = env::var("HYTAM_BASE_URL")
+            .unwrap_or_else(|_| "https://hytam.tech".to_string())
+            .trim_end_matches('/')
+            .to_string();
+        let rate_limit_burst: u32 = env::var("HYTAM_RATE_LIMIT_BURST")
+            .unwrap_or_else(|_| "60".to_string())
+            .parse()?;
 
         Ok(Self {
             listen_addr,
@@ -35,6 +44,8 @@ impl AppConfig {
             assets_dir,
             github_token,
             repo_cache_ttl_secs,
+            base_url,
+            rate_limit_burst,
         })
     }
 }

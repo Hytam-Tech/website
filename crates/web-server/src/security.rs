@@ -1,12 +1,58 @@
-use axum::{body::Body, http::HeaderValue, middleware::Next, response::Response};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+
+use axum::{
+    body::Body,
+    extract::ConnectInfo,
+    http::{HeaderValue, Request},
+    middleware::Next,
+    response::Response,
+};
 use http::header;
 use leptos::{
     nonce::use_nonce,
     prelude::{IntoView, LeptosOptions, use_context},
 };
 use leptos_axum::ResponseOptions;
+use tower_governor::{
+    GovernorError, GovernorLayer, governor::GovernorConfigBuilder, key_extractor::KeyExtractor,
+};
 
 const CSP_VALUE: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://github.com https://avatars.githubusercontent.com data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+
+/// Extracts client IP from `x-forwarded-for`, `ConnectInfo<SocketAddr>`, or localhost fallback.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ClientIpKeyExtractor;
+
+impl KeyExtractor for ClientIpKeyExtractor {
+    type Key = IpAddr;
+
+    fn extract<T>(&self, req: &Request<T>) -> Result<Self::Key, GovernorError> {
+        if let Some(xff) = req
+            .headers()
+            .get("x-forwarded-for")
+            .and_then(|v| v.to_str().ok())
+            && let Some(first) = xff.split(',').next()
+            && let Ok(ip) = first.trim().parse::<IpAddr>()
+        {
+            return Ok(ip);
+        }
+        if let Some(ConnectInfo(addr)) = req.extensions().get::<ConnectInfo<SocketAddr>>() {
+            return Ok(addr.ip());
+        }
+        Ok(IpAddr::V4(Ipv4Addr::LOCALHOST))
+    }
+}
+
+/// Attaches a per-IP `tower_governor` rate-limiting layer with `burst` allowance.
+pub fn attach_rate_limit(router: axum::Router, burst: u32) -> axum::Router {
+    let config = GovernorConfigBuilder::default()
+        .key_extractor(ClientIpKeyExtractor)
+        .per_second(1)
+        .burst_size(burst.max(1))
+        .finish()
+        .expect("valid governor rate limit config");
+    router.layer(GovernorLayer::new(config))
+}
 
 fn csp_with_nonce(nonce: &str) -> String {
     let connect_src = if cfg!(debug_assertions) {
@@ -30,7 +76,7 @@ pub fn shell_with_csp(options: LeptosOptions) -> impl IntoView {
 }
 
 /// Attaches defensive security headers and strict CSP fallback to all HTTP responses.
-pub async fn add_security_headers(req: axum::http::Request<Body>, next: Next) -> Response {
+pub async fn add_security_headers(req: Request<Body>, next: Next) -> Response {
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
 

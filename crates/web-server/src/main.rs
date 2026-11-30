@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{net::SocketAddr, sync::Arc};
 
 use content::load_from_dir;
 use leptos::prelude::{LeptosOptions, get_configuration};
@@ -42,15 +42,20 @@ async fn main() -> anyhow::Result<()> {
         leptos_options,
         content: bundle,
         repos,
+        base_url: cfg.base_url,
+        rate_limit_burst: cfg.rate_limit_burst,
     };
 
     let app = build_router(state, &cfg.assets_dir);
     let listener = TcpListener::bind(cfg.listen_addr).await?;
     tracing::info!(addr = %cfg.listen_addr, "hytam-website server listening");
 
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
     Ok(())
 }
 
