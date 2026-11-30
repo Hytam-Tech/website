@@ -78,7 +78,7 @@ async fn ssr_routes_render_tmux_shell() {
     }
 
     let (_, _, home) = get_text(test_app(), "/").await;
-    assert!(home.contains("Rust On TOP!"));
+    assert!(home.contains("Rusdi On TOP!"));
     assert!(home.contains("0:home"));
 }
 
