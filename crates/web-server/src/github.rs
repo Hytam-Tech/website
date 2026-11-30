@@ -17,7 +17,7 @@ const RAW_CONTRIBUTING_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/CONTRIBUTING.md";
 const RAW_SECURITY_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/SECURITY.md";
-const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/WkwkwkLand/8";
+const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/WkwkwkLand/12";
 const CACHE_KEY: &str = "org_repos";
 const MEME_CACHE_KEY: &str = "live_memes";
 const PROFILE_TTL_SECS: u64 = 3600;
@@ -297,11 +297,11 @@ impl RepoService {
         self.cache.contains_key(CACHE_KEY)
     }
 
-    /// Fetches live SFW programmer memes (cached 15 min) prepended to local memes, with local fallback.
+    /// Fetches live SFW memes (cached 15 min), falling back to local memes when offline or failing.
     pub async fn get_memes(&self, local_memes: &[Meme]) -> MemesPayload {
         if let Some(cached) = self.meme_cache.get(MEME_CACHE_KEY).await {
             return MemesPayload {
-                memes: combine_memes(cached, local_memes),
+                memes: cached,
                 source: DataSourceStatus::Cached,
             };
         }
@@ -359,7 +359,7 @@ impl RepoService {
 
         self.meme_cache.insert(MEME_CACHE_KEY, live.clone()).await;
         MemesPayload {
-            memes: combine_memes(live, local_memes),
+            memes: live,
             source: DataSourceStatus::Live,
         }
     }
@@ -465,11 +465,6 @@ fn map_live_memes(items: Vec<MemeApiItem>) -> Vec<Meme> {
             image_path: Some(item.url),
         })
         .collect()
-}
-
-fn combine_memes(mut live: Vec<Meme>, local: &[Meme]) -> Vec<Meme> {
-    live.extend(local.iter().cloned());
-    live
 }
 
 fn is_quota_exhausted(headers: &HeaderMap) -> bool {

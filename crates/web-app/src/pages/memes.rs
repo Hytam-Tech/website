@@ -72,36 +72,49 @@ pub fn MemesPage() -> impl IntoView {
                                 execute_command(&Command::Cowsay(msg), 0).output
                             });
 
+                            let show_filters = categories.len() > 1;
                             view! {
                                 <div class="meme-toolbar">
-                                    <div class="members-sort-group" role="group" aria-label="Filter kategori meme">
-                                        <span class="tmux-muted">"grep:"</span>
-                                        <button
-                                            type="button"
-                                            class="tmux-vkey"
-                                            class:tmux-vkey--armed=move || selected_cat.get() == "all"
-                                            on:click=move |_| selected_cat.set("all".to_string())
-                                        >
-                                            "all"
-                                        </button>
-                                        {categories
-                                            .into_iter()
-                                            .map(|cat| {
-                                                let cat_cmp = cat.clone();
-                                                let cat_set = cat.clone();
-                                                view! {
-                                                    <button
-                                                        type="button"
-                                                        class="tmux-vkey"
-                                                        class:tmux-vkey--armed=move || selected_cat.get() == cat_cmp
-                                                        on:click=move |_| selected_cat.set(cat_set.clone())
-                                                    >
-                                                        {cat}
-                                                    </button>
-                                                }
-                                            })
-                                            .collect_view()}
-                                    </div>
+                                    {if show_filters {
+                                        view! {
+                                            <div class="members-sort-group" role="group" aria-label="Filter kategori meme">
+                                                <span class="tmux-muted">"grep:"</span>
+                                                <button
+                                                    type="button"
+                                                    class="tmux-vkey"
+                                                    class:tmux-vkey--armed=move || selected_cat.get() == "all"
+                                                    on:click=move |_| selected_cat.set("all".to_string())
+                                                >
+                                                    "all"
+                                                </button>
+                                                {categories
+                                                    .into_iter()
+                                                    .map(|cat| {
+                                                        let cat_cmp = cat.clone();
+                                                        let cat_set = cat.clone();
+                                                        view! {
+                                                            <button
+                                                                type="button"
+                                                                class="tmux-vkey"
+                                                                class:tmux-vkey--armed=move || selected_cat.get() == cat_cmp
+                                                                on:click=move |_| selected_cat.set(cat_set.clone())
+                                                            >
+                                                                {cat}
+                                                            </button>
+                                                        }
+                                                    })
+                                                    .collect_view()}
+                                            </div>
+                                        }
+                                        .into_any()
+                                    } else {
+                                        view! {
+                                            <span class="tmux-muted">
+                                                {format!("feed: r/WkwkwkLand ({total} memes)")}
+                                            </span>
+                                        }
+                                        .into_any()
+                                    }}
 
                                     <div class="members-sort-group">
                                         <span class="member-chip">{format!("[{badge}]")}</span>
