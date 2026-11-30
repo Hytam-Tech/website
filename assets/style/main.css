@@ -1156,6 +1156,50 @@ kbd {
 .home-copy {
   position: relative;
   z-index: 1;
+  padding: 0.5rem 0 0 1rem;
+}
+
+.home-status-box {
+  margin: 1rem 0 0 0;
+  padding: 0.6rem 0.9rem;
+  width: fit-content;
+  max-width: min(44rem, 100%);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent-2);
+}
+
+.home-status-title {
+  margin: 0 0 0.4rem 0;
+  color: var(--accent-2);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.home-status-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: 0.25rem 1.75rem;
+  font-size: 0.88rem;
+}
+
+.home-status-grid div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.home-status-grid dt {
+  min-width: 3.75rem;
+  color: var(--fg-muted);
+}
+
+.home-status-grid dd {
+  margin: 0;
+}
+
+.home-status-wide {
+  grid-column: 1 / -1;
 }
 
 .home-art {
@@ -1180,6 +1224,14 @@ kbd {
 }
 
 @media (max-width: 960px) {
+  .home-copy {
+    padding: 0;
+  }
+
+  .home-status-grid {
+    grid-template-columns: 1fr;
+  }
+
   .home-art {
     position: static;
     inset: auto;

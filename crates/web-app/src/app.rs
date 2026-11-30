@@ -142,6 +142,30 @@ fn HomePage() -> impl IntoView {
                     <br/>
                     "Kalau panik, "<kbd>":q!"</kbd>" lalu pura-pura gak kenal sama kodenya."
                 </p>
+                <div class="home-status-box" aria-label="Ngawi status">
+                    <p class="home-status-title">"┌─ ngawi status"</p>
+                    <dl class="home-status-grid">
+                        <div>
+                            <dt>"org"</dt>
+                            <dd>
+                                <a
+                                    href="https://github.com/Hytam-Tech"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    "github.com/Hytam-Tech"
+                                </a>
+                            </dd>
+                        </div>
+                        <div><dt>"lang"</dt><dd>"Rust 2024"</dd></div>
+                        <div><dt>"owners"</dt><dd>"9 active (Ngawi)"</dd></div>
+                        <div><dt>"wm"</dt><dd>"tmux-rs"</dd></div>
+                        <div class="home-status-wide">
+                            <dt>"health"</dt>
+                            <dd><span class="boot-ok">"[ OK ]"</span>" borrow checker galak"</dd>
+                        </div>
+                    </dl>
+                </div>
                 <button
                     type="button"
                     class="home-prompt-btn"
