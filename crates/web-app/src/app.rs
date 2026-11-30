@@ -17,8 +17,6 @@ const HYTAM_ASCII: &str = r#"
 ╚═╝  ╚═╝   ╚═╝      ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝       ╚═╝   ╚══════╝ ╚═════╝╚═╝  ╚═╝
 "#;
 
-const MASCOT_ASCII: &str = include_str!("mascot.txt");
-
 /// Document shell rendered by Axum SSR for every page request.
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
@@ -96,7 +94,12 @@ fn HomePage() -> impl IntoView {
                 </p>
             </div>
             <div class="home-art" aria-hidden="true">
-                <pre class="home-mascot">{MASCOT_ASCII}</pre>
+                <img
+                    src="/media/memes/hytam-mascot.png"
+                    alt=""
+                    class="home-mascot-img"
+                    decoding="async"
+                />
             </div>
         </section>
     }

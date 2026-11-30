@@ -682,39 +682,47 @@ kbd {
 
 .home-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 2rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1rem;
+  align-items: stretch;
   min-height: 100%;
-  padding: 0.5rem 1rem;
+}
+
+.home-copy {
+  align-self: start;
 }
 
 .home-art {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-end;
+  align-items: flex-end;
   overflow: hidden;
+  margin: 0 -1.25rem -1rem 0;
 }
 
-.home-mascot {
-  margin: 0;
-  background: transparent;
-  color: var(--fg);
-  font-size: clamp(6px, 0.78vw, 12.5px);
-  line-height: 1.0;
-  white-space: pre;
+.home-mascot-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 5rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
   user-select: none;
+  pointer-events: none;
 }
 
 @media (max-width: 960px) {
   .home-grid {
     grid-template-columns: 1fr;
-    padding: 0;
   }
 
-  .home-mascot {
-    font-size: clamp(4px, 1.45vw, 8px);
-    overflow-x: auto;
+  .home-art {
+    margin: 1rem 0 0 0;
+    justify-content: center;
+  }
+
+  .home-mascot-img {
+    max-height: 45vh;
   }
 
   .members-grid {
