@@ -1283,13 +1283,20 @@ kbd {
 
 .meme-ascii {
   margin: 0.5rem 0 0 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
   color: var(--fg-muted);
-  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: hidden;
 }
 
 .meme-img {
-  margin-top: 0.5rem;
-  max-width: min(24rem, 100%);
+  margin-top: 0.6rem;
+  width: 100%;
+  max-height: 22rem;
+  object-fit: contain;
+  background: var(--bg-pane);
   border: 1px solid var(--border);
 }
 

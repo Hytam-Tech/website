@@ -243,6 +243,13 @@ pub struct ReposPayload {
     pub source: DataSourceStatus,
 }
 
+/// Meme list paired with its cache/fallback status.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MemesPayload {
+    pub memes: Vec<Meme>,
+    pub source: DataSourceStatus,
+}
+
 /// Public GitHub user profile + top repositories for the `1:members` detail pane.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GitHubUserProfile {

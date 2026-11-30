@@ -1,14 +1,21 @@
 use std::collections::BTreeSet;
 
-use domain::{Command, Meme, execute_command};
+use domain::{Command, Meme, MemesPayload, execute_command};
 use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::hooks::use_query_map;
 
+#[cfg(feature = "ssr")]
+pub type MemesFetcher = std::sync::Arc<
+    dyn Fn(bool) -> std::pin::Pin<Box<dyn std::future::Future<Output = MemesPayload> + Send>>
+        + Send
+        + Sync,
+>;
+
 #[server(GetMemes, "/api")]
-pub async fn get_memes() -> Result<Vec<Meme>, ServerFnError> {
-    let memes = expect_context::<std::sync::Arc<Vec<Meme>>>();
-    Ok((*memes).clone())
+pub async fn get_memes(force_refresh: bool) -> Result<MemesPayload, ServerFnError> {
+    let fetcher = expect_context::<MemesFetcher>();
+    Ok(fetcher(force_refresh).await)
 }
 
 /// Window `4:memes`: `tail -f /var/log/meme.log` stream, category filter, and `fortune | cowsay`.
@@ -21,7 +28,8 @@ pub fn MemesPage() -> impl IntoView {
 
     let selected_cat = RwSignal::new(initial_cat);
     let random_pick = RwSignal::new(Option::<usize>::None);
-    let memes_res = OnceResource::new(get_memes());
+    let refresh_nonce = RwSignal::new(0u32);
+    let memes_res = Resource::new(move || refresh_nonce.get(), |n| get_memes(n > 0));
 
     view! {
         <section class="memes-page" aria-labelledby="memes-heading">
@@ -36,7 +44,9 @@ pub fn MemesPage() -> impl IntoView {
                             <p class="tmux-danger">{format!("gagal memuat memes: {err}")}</p>
                         }
                         .into_any(),
-                        Ok(all_memes) => {
+                        Ok(payload) => {
+                            let badge = payload.source.badge();
+                            let all_memes = payload.memes;
                             let categories: Vec<String> = all_memes
                                 .iter()
                                 .map(|m| m.category.clone())
@@ -93,18 +103,30 @@ pub fn MemesPage() -> impl IntoView {
                                             .collect_view()}
                                     </div>
 
-                                    <button
-                                        type="button"
-                                        class="tmux-vkey"
-                                        on:click=move |_| {
-                                            random_pick.update(|cur| {
-                                                let next = cur.map_or(0, |i| (i + 1) % total.max(1));
-                                                *cur = Some(next);
-                                            });
-                                        }
-                                    >
-                                        "fortune | cowsay"
-                                    </button>
+                                    <div class="members-sort-group">
+                                        <span class="member-chip">{format!("[{badge}]")}</span>
+                                        <button
+                                            type="button"
+                                            class="tmux-vkey"
+                                            on:click=move |_| {
+                                                refresh_nonce.update(|n| *n = n.wrapping_add(1));
+                                            }
+                                        >
+                                            "refresh"
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="tmux-vkey"
+                                            on:click=move |_| {
+                                                random_pick.update(|cur| {
+                                                    let next = cur.map_or(0, |i| (i + 1) % total.max(1));
+                                                    *cur = Some(next);
+                                                });
+                                            }
+                                        >
+                                            "fortune | cowsay"
+                                        </button>
+                                    </div>
                                 </div>
 
                                 {cowsay_box.map(|cow| view! {
@@ -115,6 +137,7 @@ pub fn MemesPage() -> impl IntoView {
                                     {filtered
                                         .into_iter()
                                         .map(|meme| {
+                                            let alt_text = meme.title.clone();
                                             view! {
                                                 <li class="meme-entry">
                                                     <div class="meme-meta">
@@ -127,7 +150,13 @@ pub fn MemesPage() -> impl IntoView {
                                                         <pre class="meme-ascii">{art}</pre>
                                                     })}
                                                     {meme.image_path.map(|src| view! {
-                                                        <img src=src alt=meme.id class="meme-img" loading="lazy"/>
+                                                        <img
+                                                            src=src
+                                                            alt=alt_text
+                                                            class="meme-img"
+                                                            loading="lazy"
+                                                            referrerpolicy="no-referrer"
+                                                        />
                                                     })}
                                                 </li>
                                             }

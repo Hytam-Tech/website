@@ -17,7 +17,7 @@ use tower_governor::{
     GovernorError, GovernorLayer, governor::GovernorConfigBuilder, key_extractor::KeyExtractor,
 };
 
-const CSP_VALUE: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://github.com https://avatars.githubusercontent.com data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+const CSP_VALUE: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://github.com https://avatars.githubusercontent.com https://i.redd.it data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 
 /// Extracts client IP from `x-forwarded-for`, `ConnectInfo<SocketAddr>`, or localhost fallback.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,7 +61,7 @@ fn csp_with_nonce(nonce: &str) -> String {
         "'self'"
     };
     format!(
-        "default-src 'self'; script-src 'self' 'nonce-{nonce}' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://github.com https://avatars.githubusercontent.com data:; font-src 'self'; connect-src {connect_src}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+        "default-src 'self'; script-src 'self' 'nonce-{nonce}' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' https://github.com https://avatars.githubusercontent.com https://i.redd.it data:; font-src 'self'; connect-src {connect_src}; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
     )
 }
 

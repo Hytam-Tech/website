@@ -13,8 +13,8 @@ pub use members::{
     member_activity_grid, member_initials, member_pid,
 };
 pub use model::{
-    DataSourceStatus, DocKind, DocPayload, GitHubUserProfile, Member, MemberLinks, Meme, Repo,
-    ReposPayload, ThemeId, WindowId, format_iso_date, parse_theme_cookie,
+    DataSourceStatus, DocKind, DocPayload, GitHubUserProfile, Member, MemberLinks, Meme,
+    MemesPayload, Repo, ReposPayload, ThemeId, WindowId, format_iso_date, parse_theme_cookie,
 };
 pub use tmux::{
     Action, Effect, InputMode, KeyInput, LayoutNode, PaneId, SplitDir, TmuxState, key_to_action,

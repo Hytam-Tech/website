@@ -1,7 +1,10 @@
 use std::{collections::HashSet, sync::Arc, time::Duration};
 
 use content::render_markdown_safe;
-use domain::{DataSourceStatus, DocKind, DocPayload, GitHubUserProfile, Repo, ReposPayload};
+use domain::{
+    DataSourceStatus, DocKind, DocPayload, GitHubUserProfile, Meme, MemesPayload, Repo,
+    ReposPayload,
+};
 use jiff::Timestamp;
 use moka::future::Cache;
 use reqwest::header::{ACCEPT, HeaderMap, USER_AGENT};
@@ -14,9 +17,30 @@ const RAW_CONTRIBUTING_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/CONTRIBUTING.md";
 const RAW_SECURITY_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/SECURITY.md";
+const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/ProgrammerHumor/8";
 const CACHE_KEY: &str = "org_repos";
+const MEME_CACHE_KEY: &str = "live_memes";
 const PROFILE_TTL_SECS: u64 = 3600;
 const DOC_TTL_SECS: u64 = 3600;
+const MEME_TTL_SECS: u64 = 900;
+
+#[derive(Debug, Deserialize)]
+struct MemeApiResponse {
+    #[serde(default)]
+    memes: Vec<MemeApiItem>,
+}
+
+#[derive(Debug, Deserialize)]
+struct MemeApiItem {
+    title: String,
+    url: String,
+    #[serde(default)]
+    nsfw: bool,
+    #[serde(default)]
+    subreddit: String,
+    #[serde(default, rename = "postLink")]
+    post_link: String,
+}
 
 #[derive(Debug, Deserialize)]
 struct GitHubUserApi {
@@ -45,6 +69,7 @@ pub struct RepoService {
     cache: Cache<&'static str, Vec<Repo>>,
     profile_cache: Cache<String, GitHubUserProfile>,
     doc_cache: Cache<DocKind, String>,
+    meme_cache: Cache<&'static str, Vec<Meme>>,
     stale: Arc<RwLock<Option<Vec<Repo>>>>,
     rate_limited_until: Arc<RwLock<Option<Timestamp>>>,
     fallback: Arc<Vec<Repo>>,
@@ -87,6 +112,10 @@ impl RepoService {
                 .time_to_live(Duration::from_secs(DOC_TTL_SECS))
                 .max_capacity(4)
                 .build(),
+            meme_cache: Cache::builder()
+                .time_to_live(Duration::from_secs(MEME_TTL_SECS))
+                .max_capacity(4)
+                .build(),
             stale: Arc::new(RwLock::new(None)),
             rate_limited_until: Arc::new(RwLock::new(None)),
             fallback: Arc::new(fallback),
@@ -116,6 +145,7 @@ impl RepoService {
             cache: Cache::builder().max_capacity(4).build(),
             profile_cache: Cache::builder().max_capacity(32).build(),
             doc_cache: Cache::builder().max_capacity(4).build(),
+            meme_cache: Cache::builder().max_capacity(4).build(),
             stale: Arc::new(RwLock::new(None)),
             rate_limited_until: Arc::new(RwLock::new(None)),
             fallback: Arc::new(fallback),
@@ -269,6 +299,79 @@ impl RepoService {
         self.cache.contains_key(CACHE_KEY)
     }
 
+    /// Fetches live SFW programmer memes (cached 15 min) prepended to local memes, with local fallback.
+    pub async fn get_memes(&self, local_memes: &[Meme]) -> MemesPayload {
+        if let Some(cached) = self.meme_cache.get(MEME_CACHE_KEY).await {
+            return MemesPayload {
+                memes: combine_memes(cached, local_memes),
+                source: DataSourceStatus::Cached,
+            };
+        }
+
+        if !self.live_enabled {
+            return MemesPayload {
+                memes: local_memes.to_vec(),
+                source: DataSourceStatus::LocalFallback,
+            };
+        }
+
+        let resp = match self
+            .client
+            .get(LIVE_MEME_API_URL)
+            .header(USER_AGENT, "hytam-tech-website/0.1")
+            .send()
+            .await
+        {
+            Ok(r) if r.status().is_success() => r,
+            Ok(r) => {
+                tracing::warn!(status = %r.status(), "live meme api returned non-success");
+                return MemesPayload {
+                    memes: local_memes.to_vec(),
+                    source: DataSourceStatus::LocalFallback,
+                };
+            }
+            Err(err) => {
+                tracing::warn!(error = %err, "live meme api request failed; using fallback");
+                return MemesPayload {
+                    memes: local_memes.to_vec(),
+                    source: DataSourceStatus::LocalFallback,
+                };
+            }
+        };
+
+        let parsed = match resp.json::<MemeApiResponse>().await {
+            Ok(p) => p,
+            Err(err) => {
+                tracing::warn!(error = %err, "failed to parse live meme json; using fallback");
+                return MemesPayload {
+                    memes: local_memes.to_vec(),
+                    source: DataSourceStatus::LocalFallback,
+                };
+            }
+        };
+
+        let live = map_live_memes(parsed.memes);
+        if live.is_empty() {
+            tracing::warn!("live meme api returned no safe i.redd.it entries; using fallback");
+            return MemesPayload {
+                memes: local_memes.to_vec(),
+                source: DataSourceStatus::LocalFallback,
+            };
+        }
+
+        self.meme_cache.insert(MEME_CACHE_KEY, live.clone()).await;
+        MemesPayload {
+            memes: combine_memes(live, local_memes),
+            source: DataSourceStatus::Live,
+        }
+    }
+
+    /// Invalidates the live meme cache and fetches a fresh batch.
+    pub async fn refresh_memes(&self, local_memes: &[Meme]) -> MemesPayload {
+        self.meme_cache.invalidate(MEME_CACHE_KEY).await;
+        self.get_memes(local_memes).await
+    }
+
     async fn is_rate_limited(&self) -> bool {
         let guard = self.rate_limited_until.read().await;
         match *guard {
@@ -348,6 +451,34 @@ fn fallback_profile(handle: &str) -> GitHubUserProfile {
         top_repos: Vec::new(),
         source: DataSourceStatus::LocalFallback,
     }
+}
+
+fn map_live_memes(items: Vec<MemeApiItem>) -> Vec<Meme> {
+    items
+        .into_iter()
+        .filter(|item| !item.nsfw && item.url.starts_with("https://i.redd.it/"))
+        .enumerate()
+        .map(|(idx, item)| {
+            let body = if item.post_link.is_empty() {
+                format!("r/{}", item.subreddit)
+            } else {
+                format!("r/{} · {}", item.subreddit, item.post_link)
+            };
+            Meme {
+                id: format!("live-{idx}"),
+                category: "live-feed".to_string(),
+                title: item.title,
+                body,
+                ascii: None,
+                image_path: Some(item.url),
+            }
+        })
+        .collect()
+}
+
+fn combine_memes(mut live: Vec<Meme>, local: &[Meme]) -> Vec<Meme> {
+    live.extend(local.iter().cloned());
+    live
 }
 
 fn is_quota_exhausted(headers: &HeaderMap) -> bool {
@@ -466,5 +597,56 @@ mod tests {
         let repos: Vec<Repo> = serde_json::from_str(raw).expect("valid github json");
         assert_eq!(repos.len(), 1);
         assert_eq!(repos[0].stargazers_count, 5);
+    }
+
+    #[tokio::test]
+    async fn offline_memes_returns_local_fallback() {
+        let svc = offline_svc();
+        let local = vec![Meme {
+            id: "local-1".to_string(),
+            category: "borrow-checker".to_string(),
+            title: "Nego".to_string(),
+            body: "Pinjam sebentar".to_string(),
+            ascii: None,
+            image_path: None,
+        }];
+        let payload = svc.get_memes(&local).await;
+        assert_eq!(payload.source, DataSourceStatus::LocalFallback);
+        assert_eq!(payload.memes.len(), 1);
+        assert_eq!(payload.memes[0].id, "local-1");
+    }
+
+    #[test]
+    fn map_live_memes_filters_nsfw_and_non_redd_it_urls() {
+        let items = vec![
+            MemeApiItem {
+                title: "Safe Rust meme".to_string(),
+                url: "https://i.redd.it/abc123.png".to_string(),
+                nsfw: false,
+                subreddit: "ProgrammerHumor".to_string(),
+                post_link: "https://redd.it/xyz".to_string(),
+            },
+            MemeApiItem {
+                title: "NSFW".to_string(),
+                url: "https://i.redd.it/nsfw.png".to_string(),
+                nsfw: true,
+                subreddit: "ProgrammerHumor".to_string(),
+                post_link: String::new(),
+            },
+            MemeApiItem {
+                title: "Untrusted host".to_string(),
+                url: "https://evil.example/meme.png".to_string(),
+                nsfw: false,
+                subreddit: "ProgrammerHumor".to_string(),
+                post_link: String::new(),
+            },
+        ];
+        let mapped = map_live_memes(items);
+        assert_eq!(mapped.len(), 1);
+        assert_eq!(mapped[0].category, "live-feed");
+        assert_eq!(
+            mapped[0].image_path.as_deref(),
+            Some("https://i.redd.it/abc123.png")
+        );
     }
 }

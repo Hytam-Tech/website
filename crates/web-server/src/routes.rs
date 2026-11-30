@@ -17,7 +17,10 @@ use serde::Serialize;
 use tower_http::{compression::CompressionLayer, services::ServeDir, trace::TraceLayer};
 use web_app::{
     App,
-    pages::{contribute::DocFetcher, members::UserProfileFetcher, repos::ReposFetcher},
+    pages::{
+        contribute::DocFetcher, members::UserProfileFetcher, memes::MemesFetcher,
+        repos::ReposFetcher,
+    },
 };
 
 use crate::{
@@ -121,18 +124,36 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
             Box::pin(async move { svc.get_user_profile(&handle).await })
         }
     });
-    let doc_fetcher: DocFetcher = Arc::new(move |kind| {
+    let doc_fetcher: DocFetcher = Arc::new({
         let svc = repo_svc.clone();
-        Box::pin(async move { svc.get_doc(kind).await })
+        move |kind| {
+            let svc = svc.clone();
+            Box::pin(async move { svc.get_doc(kind).await })
+        }
+    });
+    let memes_fetcher: MemesFetcher = Arc::new({
+        let svc = repo_svc.clone();
+        let local = memes.clone();
+        move |force_refresh| {
+            let svc = svc.clone();
+            let local = local.clone();
+            Box::pin(async move {
+                if force_refresh {
+                    svc.refresh_memes(&local).await
+                } else {
+                    svc.get_memes(&local).await
+                }
+            })
+        }
     });
 
     let provide_ctx = move || {
         provide_context(members.clone());
-        provide_context(memes.clone());
         provide_context(about_html.clone());
         provide_context(repos_fetcher.clone());
         provide_context(profile_fetcher.clone());
         provide_context(doc_fetcher.clone());
+        provide_context(memes_fetcher.clone());
     };
 
     let router = Router::new()
