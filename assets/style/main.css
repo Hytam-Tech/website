@@ -610,6 +610,7 @@ kbd {
 
 .member-avatar-img {
   border: 2px solid var(--border-active);
+  border-radius: 50%;
   background: var(--bg-elevated);
   object-fit: cover;
   flex: none;
