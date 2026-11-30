@@ -140,6 +140,45 @@ pub fn find_member<'a>(members: &'a [Member], github: &str) -> Option<(u16, &'a 
         .map(|(idx, m)| (member_pid(idx), m))
 }
 
+/// Average `(cpu_pct, mem_pct)` across all members for the `htop` header meters.
+#[must_use]
+pub fn average_usage(members: &[Member]) -> (f32, f32) {
+    if members.is_empty() {
+        return (0.0, 0.0);
+    }
+    let count = members.len() as f32;
+    let cpu = members.iter().map(|m| m.cpu_pct).sum::<f32>() / count;
+    let mem = members.iter().map(|m| m.mem_pct).sum::<f32>() / count;
+    (cpu, mem)
+}
+
+/// Deterministic `weeks * 7` activity levels (`0..=4`) seeded by `handle` for the heatmap grid.
+// shortcut: deterministic activity heatmap, swap for GitHub GraphQL contributionsCollection when GITHUB_TOKEN is required.
+#[must_use]
+pub fn member_activity_grid(handle: &str, weeks: usize) -> Vec<u8> {
+    let mut seed: u64 = 0x9e37_79b9_7f4a_7c15;
+    for byte in handle.to_ascii_lowercase().bytes() {
+        seed = seed.wrapping_mul(1_099_511_628_211) ^ u64::from(byte);
+    }
+    let total = weeks.saturating_mul(7);
+    let mut cells = Vec::with_capacity(total);
+    for idx in 0..total {
+        seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add((idx as u64).wrapping_add(1));
+        let bucket = (seed >> 32) % 10;
+        let level = match bucket {
+            0..=3 => 0,
+            4..=5 => 1,
+            6..=7 => 2,
+            8 => 3,
+            _ => 4,
+        };
+        cells.push(level);
+    }
+    cells
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -214,5 +253,19 @@ mod tests {
         assert_eq!(found.0, 1002);
         assert_eq!(found.1.display_name, "awe");
         assert!(find_member(&members, "nobody").is_none());
+    }
+
+    #[test]
+    fn activity_grid_and_average_usage_are_deterministic() {
+        let members = sample_list();
+        let (avg_cpu, avg_mem) = average_usage(&members);
+        assert!(avg_cpu > 80.0 && avg_mem > 20.0);
+        assert_eq!(average_usage(&[]), (0.0, 0.0));
+
+        let g1 = member_activity_grid("luciaans", 20);
+        let g2 = member_activity_grid("LUCIAANS", 20);
+        assert_eq!(g1.len(), 140);
+        assert_eq!(g1, g2);
+        assert!(g1.iter().all(|&lvl| lvl <= 4));
     }
 }

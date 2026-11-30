@@ -16,7 +16,11 @@ use web_server::{
 fn test_app() -> axum::Router {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let bundle = Arc::new(load_from_dir(&root.join("data")).expect("data dir should load"));
-    let repos = Arc::new(RepoService::offline_only(bundle.fallback_repos.clone()));
+    let allowed_handles = bundle.members.iter().map(|m| m.github.clone()).collect();
+    let repos = Arc::new(RepoService::offline_only(
+        bundle.fallback_repos.clone(),
+        allowed_handles,
+    ));
     let leptos_options = LeptosOptions::builder()
         .output_name("hytam-website")
         .site_root("target/site")
@@ -131,6 +135,8 @@ async fn members_page_lists_all_nine_owners_and_supports_filter_and_detail() {
     assert_eq!(detail_status, StatusCode::OK);
     assert!(detail_body.contains("Lucians K."));
     assert!(detail_body.contains("https://github.com/luciaans.png?size=128"));
+    assert!(detail_body.contains("gh user view luciaans"));
+    assert!(detail_body.contains("heatmap-grid"));
 
     let (filter_status, _, filter_body) = get_text(test_app(), "/members?q=aw4e").await;
     assert_eq!(filter_status, StatusCode::OK);

@@ -18,10 +18,12 @@ async fn main() -> anyhow::Result<()> {
 
     let cfg = AppConfig::from_env()?;
     let bundle = Arc::new(load_from_dir(&cfg.data_dir)?);
+    let allowed_handles = bundle.members.iter().map(|m| m.github.clone()).collect();
     let repos = Arc::new(RepoService::new(
         cfg.github_token,
         cfg.repo_cache_ttl_secs,
         bundle.fallback_repos.clone(),
+        allowed_handles,
     ));
 
     let leptos_options = match get_configuration(None) {

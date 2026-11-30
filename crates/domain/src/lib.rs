@@ -9,11 +9,12 @@ pub use command::{
     Command, CommandEffect, CommandOutcome, autocomplete, execute_command, parse_command, tokenize,
 };
 pub use members::{
-    MemberSortKey, SortDir, filter_and_sort_members, find_member, member_initials, member_pid,
+    MemberSortKey, SortDir, average_usage, filter_and_sort_members, find_member,
+    member_activity_grid, member_initials, member_pid,
 };
 pub use model::{
-    DataSourceStatus, Member, MemberLinks, Meme, Repo, ReposPayload, ThemeId, WindowId,
-    format_iso_date, parse_theme_cookie,
+    DataSourceStatus, GitHubUserProfile, Member, MemberLinks, Meme, Repo, ReposPayload, ThemeId,
+    WindowId, format_iso_date, parse_theme_cookie,
 };
 pub use tmux::{
     Action, Effect, InputMode, KeyInput, LayoutNode, PaneId, SplitDir, TmuxState, key_to_action,

@@ -1,31 +1,59 @@
-use std::{sync::Arc, time::Duration};
+use std::{collections::HashSet, sync::Arc, time::Duration};
 
-use domain::{DataSourceStatus, Repo, ReposPayload};
+use domain::{DataSourceStatus, GitHubUserProfile, Repo, ReposPayload};
 use jiff::Timestamp;
 use moka::future::Cache;
 use reqwest::header::{ACCEPT, HeaderMap, USER_AGENT};
+use serde::Deserialize;
 use tokio::sync::RwLock;
 
-// Allowlisted GitHub endpoint (anti-SSRF: never accept arbitrary URLs from user input).
+// Allowlisted GitHub endpoints (anti-SSRF: never accept arbitrary URLs or unvalidated handles).
 const ORG_REPOS_URL: &str = "https://api.github.com/orgs/Hytam-Tech/repos?sort=updated&per_page=50";
 const CACHE_KEY: &str = "org_repos";
+const PROFILE_TTL_SECS: u64 = 3600;
 
-/// Fetches public Hytam-Tech repositories with TTL caching, rate-limit awareness, and fallback.
+#[derive(Debug, Deserialize)]
+struct GitHubUserApi {
+    login: String,
+    #[serde(default)]
+    bio: Option<String>,
+    #[serde(default)]
+    location: Option<String>,
+    #[serde(default)]
+    company: Option<String>,
+    #[serde(default)]
+    public_repos: u32,
+    #[serde(default)]
+    followers: u32,
+    #[serde(default)]
+    following: u32,
+    #[serde(default)]
+    created_at: Option<String>,
+}
+
+/// Fetches public Hytam-Tech repositories and allowlisted member profiles with TTL cache + fallback.
 #[derive(Clone)]
 pub struct RepoService {
     client: reqwest::Client,
     token: Option<String>,
     cache: Cache<&'static str, Vec<Repo>>,
+    profile_cache: Cache<String, GitHubUserProfile>,
     stale: Arc<RwLock<Option<Vec<Repo>>>>,
     rate_limited_until: Arc<RwLock<Option<Timestamp>>>,
     fallback: Arc<Vec<Repo>>,
+    allowed_handles: Arc<HashSet<String>>,
     live_enabled: bool,
 }
 
 impl RepoService {
     /// Creates a live GitHub-backed service with `moka` TTL caching and local fallback.
     #[must_use]
-    pub fn new(token: Option<String>, ttl_secs: u64, fallback: Vec<Repo>) -> Self {
+    pub fn new(
+        token: Option<String>,
+        ttl_secs: u64,
+        fallback: Vec<Repo>,
+        allowed_handles: Vec<String>,
+    ) -> Self {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(5))
             .connect_timeout(Duration::from_secs(2))
@@ -40,23 +68,40 @@ impl RepoService {
                 .time_to_live(Duration::from_secs(ttl_secs.max(1)))
                 .max_capacity(4)
                 .build(),
+            profile_cache: Cache::builder()
+                .time_to_live(Duration::from_secs(PROFILE_TTL_SECS))
+                .max_capacity(32)
+                .build(),
             stale: Arc::new(RwLock::new(None)),
             rate_limited_until: Arc::new(RwLock::new(None)),
             fallback: Arc::new(fallback),
+            allowed_handles: Arc::new(
+                allowed_handles
+                    .into_iter()
+                    .map(|h| h.to_ascii_lowercase())
+                    .collect(),
+            ),
             live_enabled: true,
         }
     }
 
     /// Deterministic offline service for tests; never performs network calls.
     #[must_use]
-    pub fn offline_only(fallback: Vec<Repo>) -> Self {
+    pub fn offline_only(fallback: Vec<Repo>, allowed_handles: Vec<String>) -> Self {
         Self {
             client: reqwest::Client::new(),
             token: None,
             cache: Cache::builder().max_capacity(4).build(),
+            profile_cache: Cache::builder().max_capacity(32).build(),
             stale: Arc::new(RwLock::new(None)),
             rate_limited_until: Arc::new(RwLock::new(None)),
             fallback: Arc::new(fallback),
+            allowed_handles: Arc::new(
+                allowed_handles
+                    .into_iter()
+                    .map(|h| h.to_ascii_lowercase())
+                    .collect(),
+            ),
             live_enabled: false,
         }
     }
@@ -74,7 +119,7 @@ impl RepoService {
             return self.fallback_or_stale().await;
         }
 
-        match self.fetch_from_github().await {
+        match self.fetch_json::<Vec<Repo>>(ORG_REPOS_URL).await {
             Some(repos) => {
                 self.cache.insert(CACHE_KEY, repos.clone()).await;
                 *self.stale.write().await = Some(repos.clone());
@@ -85,6 +130,49 @@ impl RepoService {
             }
             None => self.fallback_or_stale().await,
         }
+    }
+
+    /// Fetches a public GitHub profile + top 3 repos for an allowlisted Hytam-Tech member.
+    pub async fn get_user_profile(&self, handle: &str) -> Option<GitHubUserProfile> {
+        let key = handle.trim().to_ascii_lowercase();
+        if !self.allowed_handles.contains(&key) {
+            return None;
+        }
+
+        if let Some(mut cached) = self.profile_cache.get(&key).await {
+            cached.source = DataSourceStatus::Cached;
+            return Some(cached);
+        }
+
+        if !self.live_enabled || self.is_rate_limited().await {
+            return Some(fallback_profile(handle.trim()));
+        }
+
+        let user_url = format!("https://api.github.com/users/{key}");
+        let repos_url = format!("https://api.github.com/users/{key}/repos?sort=pushed&per_page=3");
+        let (user_res, repos_res) = tokio::join!(
+            self.fetch_json::<GitHubUserApi>(&user_url),
+            self.fetch_json::<Vec<Repo>>(&repos_url)
+        );
+
+        let Some(user) = user_res else {
+            return Some(fallback_profile(handle.trim()));
+        };
+
+        let profile = GitHubUserProfile {
+            login: user.login,
+            bio: user.bio,
+            location: user.location,
+            company: user.company,
+            public_repos: user.public_repos,
+            followers: user.followers,
+            following: user.following,
+            created_at: user.created_at,
+            top_repos: repos_res.unwrap_or_default(),
+            source: DataSourceStatus::Live,
+        };
+        self.profile_cache.insert(key, profile.clone()).await;
+        Some(profile)
     }
 
     /// Reports whether fresh repository data is currently cached.
@@ -113,10 +201,10 @@ impl RepoService {
         }
     }
 
-    async fn fetch_from_github(&self) -> Option<Vec<Repo>> {
+    async fn fetch_json<T: for<'de> Deserialize<'de>>(&self, url: &str) -> Option<T> {
         let mut req = self
             .client
-            .get(ORG_REPOS_URL)
+            .get(url)
             .header(ACCEPT, "application/vnd.github+json")
             .header(USER_AGENT, "hytam-tech-website/0.1");
 
@@ -127,7 +215,7 @@ impl RepoService {
         let resp = match req.send().await {
             Ok(resp) => resp,
             Err(err) => {
-                tracing::warn!(error = %err, "github repos request failed; using fallback");
+                tracing::warn!(error = %err, %url, "github request failed; using fallback");
                 return None;
             }
         };
@@ -144,17 +232,32 @@ impl RepoService {
         }
 
         if !status.is_success() {
-            tracing::warn!(%status, "github repos returned non-success status; using fallback");
+            tracing::warn!(%status, %url, "github returned non-success status; using fallback");
             return None;
         }
 
-        match resp.json::<Vec<Repo>>().await {
-            Ok(repos) => Some(repos),
+        match resp.json::<T>().await {
+            Ok(parsed) => Some(parsed),
             Err(err) => {
-                tracing::warn!(error = %err, "failed to parse github repos json; using fallback");
+                tracing::warn!(error = %err, %url, "failed to parse github json; using fallback");
                 None
             }
         }
+    }
+}
+
+fn fallback_profile(handle: &str) -> GitHubUserProfile {
+    GitHubUserProfile {
+        login: handle.to_string(),
+        bio: None,
+        location: None,
+        company: Some("Hytam-Tech".to_string()),
+        public_repos: 0,
+        followers: 0,
+        following: 0,
+        created_at: None,
+        top_repos: Vec::new(),
+        source: DataSourceStatus::LocalFallback,
     }
 }
 
@@ -191,9 +294,13 @@ mod tests {
         }]
     }
 
+    fn sample_handles() -> Vec<String> {
+        vec!["luciaans".to_string(), "aw4e".to_string()]
+    }
+
     #[tokio::test]
     async fn offline_only_returns_local_fallback() {
-        let svc = RepoService::offline_only(sample_fallback());
+        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
         let payload = svc.get_repos().await;
         assert_eq!(payload.source, DataSourceStatus::LocalFallback);
         assert_eq!(payload.repos.len(), 1);
@@ -202,7 +309,7 @@ mod tests {
 
     #[tokio::test]
     async fn cache_hit_returns_cached_status() {
-        let svc = RepoService::offline_only(sample_fallback());
+        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
         svc.cache.insert(CACHE_KEY, sample_fallback()).await;
         assert!(svc.is_cached().await);
         let payload = svc.get_repos().await;
@@ -211,7 +318,7 @@ mod tests {
 
     #[tokio::test]
     async fn rate_limited_returns_stale_when_available() {
-        let svc = RepoService::offline_only(sample_fallback());
+        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
         let stale_repo = Repo {
             name: ".github".to_string(),
             description: None,
@@ -227,6 +334,20 @@ mod tests {
         let payload = svc.get_repos().await;
         assert_eq!(payload.source, DataSourceStatus::StaleCache);
         assert_eq!(payload.repos[0].name, ".github");
+    }
+
+    #[tokio::test]
+    async fn rejects_unknown_handle_anti_ssrf() {
+        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
+        assert!(svc.get_user_profile("../evil").await.is_none());
+        assert!(svc.get_user_profile("not-an-owner").await.is_none());
+
+        let allowed = svc
+            .get_user_profile("LUCIAANS")
+            .await
+            .expect("allowlisted handle returns fallback");
+        assert_eq!(allowed.source, DataSourceStatus::LocalFallback);
+        assert_eq!(allowed.login, "LUCIAANS");
     }
 
     #[test]

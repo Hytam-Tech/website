@@ -243,6 +243,26 @@ pub struct ReposPayload {
     pub source: DataSourceStatus,
 }
 
+/// Public GitHub user profile + top repositories for the `1:members` detail pane.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GitHubUserProfile {
+    pub login: String,
+    #[serde(default)]
+    pub bio: Option<String>,
+    #[serde(default)]
+    pub location: Option<String>,
+    #[serde(default)]
+    pub company: Option<String>,
+    pub public_repos: u32,
+    pub followers: u32,
+    pub following: u32,
+    #[serde(default)]
+    pub created_at: Option<String>,
+    #[serde(default)]
+    pub top_repos: Vec<Repo>,
+    pub source: DataSourceStatus,
+}
+
 /// Extracts `YYYY-MM-DD` from an ISO-8601 timestamp string, returning `"-"` if unavailable.
 #[must_use]
 pub fn format_iso_date(iso: Option<&str>) -> &str {

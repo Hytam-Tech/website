@@ -17,7 +17,10 @@ use tower_http::{
     services::{ServeDir, ServeFile},
     trace::TraceLayer,
 };
-use web_app::{App, pages::repos::ReposFetcher};
+use web_app::{
+    App,
+    pages::{members::UserProfileFetcher, repos::ReposFetcher},
+};
 
 use crate::{
     github::RepoService,
@@ -64,14 +67,22 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
     let leptos_options = state.leptos_options.clone();
     let members = Arc::new(state.content.members.clone());
     let repo_svc = state.repos.clone();
-    let repos_fetcher: ReposFetcher = Arc::new(move || {
+    let repos_fetcher: ReposFetcher = Arc::new({
         let svc = repo_svc.clone();
-        Box::pin(async move { svc.get_repos().await })
+        move || {
+            let svc = svc.clone();
+            Box::pin(async move { svc.get_repos().await })
+        }
+    });
+    let profile_fetcher: UserProfileFetcher = Arc::new(move |handle| {
+        let svc = repo_svc.clone();
+        Box::pin(async move { svc.get_user_profile(&handle).await })
     });
 
     let provide_ctx = move || {
         provide_context(members.clone());
         provide_context(repos_fetcher.clone());
+        provide_context(profile_fetcher.clone());
     };
 
     Router::new()

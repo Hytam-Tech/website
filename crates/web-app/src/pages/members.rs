@@ -1,9 +1,20 @@
 use domain::{
-    Member, MemberSortKey, SortDir, filter_and_sort_members, find_member, member_initials,
+    GitHubUserProfile, Member, MemberSortKey, SortDir, average_usage, filter_and_sort_members,
+    find_member, format_iso_date, member_activity_grid, member_initials,
 };
 use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::hooks::{use_params_map, use_query_map};
+
+#[cfg(feature = "ssr")]
+pub type UserProfileFetcher = std::sync::Arc<
+    dyn Fn(
+            String,
+        )
+            -> std::pin::Pin<Box<dyn std::future::Future<Output = Option<GitHubUserProfile>> + Send>>
+        + Send
+        + Sync,
+>;
 
 #[server(GetMembers, "/api")]
 pub async fn get_members() -> Result<Vec<Member>, ServerFnError> {
@@ -11,7 +22,15 @@ pub async fn get_members() -> Result<Vec<Member>, ServerFnError> {
     Ok((*members).clone())
 }
 
-/// Window `1:members`: `htop` process table, `grep` filter, `sort -k`, and detail/`neofetch` pane.
+#[server(GetMemberProfile, "/api")]
+pub async fn get_member_profile(
+    handle: String,
+) -> Result<Option<GitHubUserProfile>, ServerFnError> {
+    let fetcher = expect_context::<UserProfileFetcher>();
+    Ok(fetcher(handle).await)
+}
+
+/// Window `1:members`: full-height `htop` table, `grep` filter, `sort -k`, GitHub card & heatmap.
 #[component]
 pub fn MembersPage() -> impl IntoView {
     let params = use_params_map();
@@ -127,6 +146,7 @@ pub fn MembersPage() -> impl IntoView {
                             let q = query.get();
                             let sk = sort_key.get();
                             let sd = sort_dir.get();
+                            let (avg_cpu, avg_mem) = average_usage(&all_members);
                             let rows = filter_and_sort_members(&all_members, &q, sk, sd);
                             let total = all_members.len();
                             let shown = rows.len();
@@ -148,8 +168,20 @@ pub fn MembersPage() -> impl IntoView {
                             view! {
                                 <div class="members-grid">
                                     <div class="members-list-pane">
+                                        <div class="htop-meters">
+                                            <div class="htop-meter-row">
+                                                <span class="htop-meter-label">"CPU"</span>
+                                                <progress class="htop-meter-wide" value=avg_cpu max="100" aria-label="Average CPU"/>
+                                                <span class="htop-num">{format!("{avg_cpu:.1}%")}</span>
+                                            </div>
+                                            <div class="htop-meter-row">
+                                                <span class="htop-meter-label">"MEM"</span>
+                                                <progress class="htop-meter-wide" value=avg_mem max="100" aria-label="Average MEM"/>
+                                                <span class="htop-num">{format!("{avg_mem:.1}%")}</span>
+                                            </div>
+                                        </div>
                                         <p class="htop-header">
-                                            {format!("Tasks: {total} owners ({shown} shown) | Org: Hytam-Tech | Rust On TOP!")}
+                                            {format!("Tasks: {total} owners, {total} running ({shown} shown) | Org: Hytam-Tech | Rust On TOP!")}
                                         </p>
                                         {if rows.is_empty() {
                                             view! {
@@ -244,25 +276,160 @@ pub fn MembersPage() -> impl IntoView {
 
 #[component]
 fn MemberDetailPane(pid: u16, member: Member, neofetch: bool) -> impl IntoView {
+    let handle = StoredValue::new(member.github.clone());
+    let gh_profile_res = Resource::new(move || handle.get_value(), |h| get_member_profile(h));
+
     let prompt = if neofetch {
         format!("{}@hytam:~$ neofetch", member.github)
     } else {
         format!("{}@hytam:~$ cat profile.txt", member.github)
     };
 
+    let gh_handle = member.github.clone();
+    let heatmap_cells = member_activity_grid(&member.github, 20);
+
     view! {
-        <p class="tmux-prompt">{prompt}</p>
-        {if neofetch {
-            view! { <MemberNeofetch pid=pid member=member/> }.into_any()
-        } else {
-            view! { <MemberProfileCard pid=pid member=member/> }.into_any()
-        }}
+        <div class="member-detail-inner">
+            <div>
+                <p class="tmux-prompt">{prompt}</p>
+                {if neofetch {
+                    view! { <MemberNeofetch pid=pid member=member.clone()/> }.into_any()
+                } else {
+                    view! { <MemberProfileCard pid=pid member=member.clone()/> }.into_any()
+                }}
+            </div>
+
+            <div class="gh-card-section">
+                <p class="tmux-prompt">{format!("$ gh user view {gh_handle}")}</p>
+                <Suspense fallback=move || view! { <p class="tmux-muted">"fetching github profile..."</p> }>
+                    {move || {
+                        gh_profile_res.get().map(|res| match res {
+                            Ok(Some(gh)) => view! { <GitHubProfileSummary profile=gh/> }.into_any(),
+                            _ => view! { <p class="tmux-muted">"GitHub stats tidak tersedia."</p> }.into_any(),
+                        })
+                    }}
+                </Suspense>
+            </div>
+
+            <div class="heatmap-section" aria-label="Grafik aktivitas GitHub">
+                <div class="heatmap-head">
+                    <span class="tmux-muted">"contributions (20w)"</span>
+                    <div class="heatmap-legend" aria-hidden="true">
+                        <span class="tmux-muted">"Less"</span>
+                        <span class="heat-cell heat-0"/>
+                        <span class="heat-cell heat-1"/>
+                        <span class="heat-cell heat-2"/>
+                        <span class="heat-cell heat-3"/>
+                        <span class="heat-cell heat-4"/>
+                        <span class="tmux-muted">"More"</span>
+                    </div>
+                </div>
+                <div class="heatmap-grid" aria-hidden="true">
+                    {heatmap_cells
+                        .into_iter()
+                        .map(|lvl| view! { <span class=format!("heat-cell heat-{lvl}")/> })
+                        .collect_view()}
+                </div>
+            </div>
+
+            <div class="member-actions">
+                <a
+                    href=member.links.github.clone()
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="tmux-vkey"
+                >
+                    "Open GitHub ↗"
+                </a>
+                <a
+                    href=format!("https://github.com/{}?tab=repositories", member.github)
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="tmux-vkey"
+                >
+                    "Repositories ↗"
+                </a>
+                <a
+                    href=format!("https://github.com/{}", member.github)
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="tmux-vkey"
+                >
+                    {format!("Follow @{} ↗", member.github)}
+                </a>
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn GitHubProfileSummary(profile: GitHubUserProfile) -> impl IntoView {
+    let badge = profile.source.badge();
+    let joined = format_iso_date(profile.created_at.as_deref()).to_string();
+    let meta_line = [profile.location, profile.company]
+        .into_iter()
+        .flatten()
+        .filter(|s| !s.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ");
+
+    view! {
+        <div class="gh-stats-wrap">
+            <div class="gh-stats-grid">
+                <div class="gh-stat-box">
+                    <span class="gh-stat-val">{profile.public_repos}</span>
+                    <span class="gh-stat-lbl">"Repos"</span>
+                </div>
+                <div class="gh-stat-box">
+                    <span class="gh-stat-val">{profile.followers}</span>
+                    <span class="gh-stat-lbl">"Followers"</span>
+                </div>
+                <div class="gh-stat-box">
+                    <span class="gh-stat-val">{profile.following}</span>
+                    <span class="gh-stat-lbl">"Following"</span>
+                </div>
+                <div class="gh-stat-box">
+                    <span class="gh-stat-val">{joined}</span>
+                    <span class="gh-stat-lbl">{format!("[{badge}]")}</span>
+                </div>
+            </div>
+
+            {(!meta_line.is_empty()).then(|| view! {
+                <p class="tmux-muted gh-meta-line">{meta_line}</p>
+            })}
+            {profile.bio.filter(|b| !b.trim().is_empty()).map(|bio| view! {
+                <p class="gh-bio">{bio}</p>
+            })}
+
+            {(!profile.top_repos.is_empty()).then(|| view! {
+                <ul class="gh-top-repos">
+                    {profile.top_repos.into_iter().map(|repo| {
+                        let lang = repo.language.unwrap_or_else(|| "Code".to_string());
+                        view! {
+                            <li class="gh-top-repo">
+                                <a href=repo.html_url target="_blank" rel="noopener noreferrer" class="repo-name">
+                                    {repo.name}
+                                </a>
+                                <span class="member-chip">{lang}</span>
+                                <span class="repo-stars">{format!("★ {}", repo.stargazers_count)}</span>
+                            </li>
+                        }
+                    }).collect_view()}
+                </ul>
+            })}
+        </div>
     }
 }
 
 #[component]
 fn MemberAvatar(github: String, display_name: String) -> impl IntoView {
     let img_failed = RwSignal::new(false);
+    let current = StoredValue::new(github.clone());
+    Effect::new(move |_| {
+        let _ = current.get_value();
+        img_failed.set(false);
+    });
+
     let initials = member_initials(&display_name);
     let url = format!("https://github.com/{github}.png?size=128");
     let ascii_box = format!("+--------+\n|  {initials:^4}  |\n| @hytam |\n+--------+");
