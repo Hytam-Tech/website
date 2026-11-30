@@ -17,7 +17,7 @@ const RAW_CONTRIBUTING_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/CONTRIBUTING.md";
 const RAW_SECURITY_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/SECURITY.md";
-const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/ProgrammerHumor/8";
+const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/WkwkwkLand/8";
 const CACHE_KEY: &str = "org_repos";
 const MEME_CACHE_KEY: &str = "live_memes";
 const PROFILE_TTL_SECS: u64 = 3600;
@@ -38,8 +38,6 @@ struct MemeApiItem {
     nsfw: bool,
     #[serde(default)]
     subreddit: String,
-    #[serde(default, rename = "postLink")]
-    post_link: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -458,20 +456,13 @@ fn map_live_memes(items: Vec<MemeApiItem>) -> Vec<Meme> {
         .into_iter()
         .filter(|item| !item.nsfw && item.url.starts_with("https://i.redd.it/"))
         .enumerate()
-        .map(|(idx, item)| {
-            let body = if item.post_link.is_empty() {
-                format!("r/{}", item.subreddit)
-            } else {
-                format!("r/{} · {}", item.subreddit, item.post_link)
-            };
-            Meme {
-                id: format!("live-{idx}"),
-                category: "live-feed".to_string(),
-                title: item.title,
-                body,
-                ascii: None,
-                image_path: Some(item.url),
-            }
+        .map(|(idx, item)| Meme {
+            id: format!("live-{idx}"),
+            category: "live-feed".to_string(),
+            title: item.title,
+            body: format!("r/{}", item.subreddit),
+            ascii: None,
+            image_path: Some(item.url),
         })
         .collect()
 }
@@ -620,25 +611,22 @@ mod tests {
     fn map_live_memes_filters_nsfw_and_non_redd_it_urls() {
         let items = vec![
             MemeApiItem {
-                title: "Safe Rust meme".to_string(),
+                title: "Safe Indo meme".to_string(),
                 url: "https://i.redd.it/abc123.png".to_string(),
                 nsfw: false,
-                subreddit: "ProgrammerHumor".to_string(),
-                post_link: "https://redd.it/xyz".to_string(),
+                subreddit: "WkwkwkLand".to_string(),
             },
             MemeApiItem {
                 title: "NSFW".to_string(),
                 url: "https://i.redd.it/nsfw.png".to_string(),
                 nsfw: true,
-                subreddit: "ProgrammerHumor".to_string(),
-                post_link: String::new(),
+                subreddit: "WkwkwkLand".to_string(),
             },
             MemeApiItem {
                 title: "Untrusted host".to_string(),
                 url: "https://evil.example/meme.png".to_string(),
                 nsfw: false,
-                subreddit: "ProgrammerHumor".to_string(),
-                post_link: String::new(),
+                subreddit: "WkwkwkLand".to_string(),
             },
         ];
         let mapped = map_live_memes(items);
