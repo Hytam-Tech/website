@@ -706,7 +706,7 @@ kbd {
   height: 95%;
   width: auto;
   max-width: none;
-  transform: translateX(10%);
+  transform: translate(12%, 2px);
   user-select: none;
   pointer-events: none;
 }
