@@ -111,7 +111,7 @@ pub fn MemesPage() -> impl IntoView {
                                     } else {
                                         view! {
                                             <span class="tmux-muted">
-                                                {format!("feed: r/WkwkwkLand ({total} memes)")}
+                                                {format!("feed: r/WkwkwkLand + r/memeindonesia ({total} memes)")}
                                             </span>
                                         }
                                         .into_any()

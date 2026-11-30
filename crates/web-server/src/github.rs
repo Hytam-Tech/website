@@ -17,7 +17,10 @@ const RAW_CONTRIBUTING_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/CONTRIBUTING.md";
 const RAW_SECURITY_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/SECURITY.md";
-const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/WkwkwkLand/30";
+const LIVE_MEME_URLS: [&str; 2] = [
+    "https://meme-api.com/gimme/WkwkwkLand/10",
+    "https://meme-api.com/gimme/memeindonesia/16",
+];
 const CACHE_KEY: &str = "org_repos";
 const MEME_CACHE_KEY: &str = "live_memes";
 const PROFILE_TTL_SECS: u64 = 3600;
@@ -313,42 +316,13 @@ impl RepoService {
             };
         }
 
-        let resp = match self
-            .client
-            .get(LIVE_MEME_API_URL)
-            .header(USER_AGENT, "hytam-tech-website/0.1")
-            .send()
-            .await
-        {
-            Ok(r) if r.status().is_success() => r,
-            Ok(r) => {
-                tracing::warn!(status = %r.status(), "live meme api returned non-success");
-                return MemesPayload {
-                    memes: local_memes.to_vec(),
-                    source: DataSourceStatus::LocalFallback,
-                };
-            }
-            Err(err) => {
-                tracing::warn!(error = %err, "live meme api request failed; using fallback");
-                return MemesPayload {
-                    memes: local_memes.to_vec(),
-                    source: DataSourceStatus::LocalFallback,
-                };
-            }
-        };
+        let (mut first, second) = tokio::join!(
+            self.fetch_meme_batch(LIVE_MEME_URLS[0]),
+            self.fetch_meme_batch(LIVE_MEME_URLS[1])
+        );
+        first.extend(second);
 
-        let parsed = match resp.json::<MemeApiResponse>().await {
-            Ok(p) => p,
-            Err(err) => {
-                tracing::warn!(error = %err, "failed to parse live meme json; using fallback");
-                return MemesPayload {
-                    memes: local_memes.to_vec(),
-                    source: DataSourceStatus::LocalFallback,
-                };
-            }
-        };
-
-        let live = map_live_memes(parsed.memes);
+        let live = map_live_memes(first);
         if live.is_empty() {
             tracing::warn!("live meme api returned no safe i.redd.it entries; using fallback");
             return MemesPayload {
@@ -361,6 +335,34 @@ impl RepoService {
         MemesPayload {
             memes: live,
             source: DataSourceStatus::Live,
+        }
+    }
+
+    async fn fetch_meme_batch(&self, url: &str) -> Vec<MemeApiItem> {
+        let resp = match self
+            .client
+            .get(url)
+            .header(USER_AGENT, "hytam-tech-website/0.1")
+            .send()
+            .await
+        {
+            Ok(r) if r.status().is_success() => r,
+            Ok(r) => {
+                tracing::warn!(status = %r.status(), %url, "live meme api returned non-success");
+                return Vec::new();
+            }
+            Err(err) => {
+                tracing::warn!(error = %err, %url, "live meme api request failed");
+                return Vec::new();
+            }
+        };
+
+        match resp.json::<MemeApiResponse>().await {
+            Ok(p) => p.memes,
+            Err(err) => {
+                tracing::warn!(error = %err, %url, "failed to parse live meme json");
+                Vec::new()
+            }
         }
     }
 
