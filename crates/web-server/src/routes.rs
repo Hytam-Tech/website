@@ -17,15 +17,16 @@ use tower_http::{
     services::{ServeDir, ServeFile},
     trace::TraceLayer,
 };
-use web_app::{App, shell};
+use web_app::{App, pages::repos::ReposFetcher, shell};
 
-use crate::security::add_security_headers;
+use crate::{github::RepoService, security::add_security_headers};
 
 /// Shared application state injected into Axum handlers and Leptos routes.
 #[derive(Clone)]
 pub struct AppState {
     pub leptos_options: LeptosOptions,
     pub content: Arc<ContentBundle>,
+    pub repos: Arc<RepoService>,
 }
 
 // Manual impl: axum's `FromRef` derive needs the `macros` feature, not worth a feature flag.
@@ -41,6 +42,7 @@ struct HealthResponse {
     service: &'static str,
     members_loaded: usize,
     memes_loaded: usize,
+    repos_cached: bool,
 }
 
 async fn healthz(State(state): State<AppState>) -> Json<HealthResponse> {
@@ -49,6 +51,7 @@ async fn healthz(State(state): State<AppState>) -> Json<HealthResponse> {
         service: "hytam-website",
         members_loaded: state.content.members.len(),
         memes_loaded: state.content.memes.len(),
+        repos_cached: state.repos.is_cached().await,
     })
 }
 
@@ -57,8 +60,15 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
     let routes = generate_route_list(App);
     let leptos_options = state.leptos_options.clone();
     let members = Arc::new(state.content.members.clone());
+    let repo_svc = state.repos.clone();
+    let repos_fetcher: ReposFetcher = Arc::new(move || {
+        let svc = repo_svc.clone();
+        Box::pin(async move { svc.get_repos().await })
+    });
+
     let provide_ctx = move || {
         provide_context(members.clone());
+        provide_context(repos_fetcher.clone());
     };
 
     Router::new()

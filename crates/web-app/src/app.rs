@@ -6,7 +6,10 @@ use leptos_router::{
     components::{Route, Router, Routes},
 };
 
-use crate::{pages::members::MembersPage, tmux_ui::TmuxShell};
+use crate::{
+    pages::{members::MembersPage, repos::ReposPage},
+    tmux_ui::TmuxShell,
+};
 
 const HYTAM_ASCII: &str = r#"
 ██╗  ██╗██╗   ██╗████████╗ █████╗ ███╗   ███╗    ████████╗███████╗ ██████╗██╗  ██╗
@@ -60,7 +63,7 @@ pub fn AppRoutes() -> impl IntoView {
             <Route path=StaticSegment("") view=HomePage/>
             <Route path=StaticSegment("members") view=MembersPage/>
             <Route path=(StaticSegment("members"), ParamSegment("github")) view=MembersPage/>
-            <Route path=StaticSegment("repos") view=|| view! { <PlaceholderWindow title="2:repos" path="/repos"/> }/>
+            <Route path=StaticSegment("repos") view=ReposPage/>
             <Route path=StaticSegment("about") view=|| view! { <PlaceholderWindow title="3:about" path="/about"/> }/>
             <Route path=StaticSegment("memes") view=|| view! { <PlaceholderWindow title="4:memes" path="/memes"/> }/>
             <Route path=StaticSegment("contribute") view=|| view! { <PlaceholderWindow title="5:contribute" path="/contribute"/> }/>

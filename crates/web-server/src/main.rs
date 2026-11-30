@@ -6,6 +6,7 @@ use tokio::net::TcpListener;
 use tracing_subscriber::{EnvFilter, fmt};
 use web_server::{
     config::AppConfig,
+    github::RepoService,
     routes::{AppState, build_router},
 };
 
@@ -17,6 +18,11 @@ async fn main() -> anyhow::Result<()> {
 
     let cfg = AppConfig::from_env()?;
     let bundle = Arc::new(load_from_dir(&cfg.data_dir)?);
+    let repos = Arc::new(RepoService::new(
+        cfg.github_token,
+        cfg.repo_cache_ttl_secs,
+        bundle.fallback_repos.clone(),
+    ));
 
     let leptos_options = match get_configuration(None) {
         Ok(conf) => conf.leptos_options,
@@ -31,6 +37,7 @@ async fn main() -> anyhow::Result<()> {
     let state = AppState {
         leptos_options,
         content: bundle,
+        repos,
     };
 
     let app = build_router(state, &cfg.assets_dir);

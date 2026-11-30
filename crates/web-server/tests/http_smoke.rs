@@ -8,11 +8,15 @@ use content::load_from_dir;
 use http_body_util::BodyExt;
 use leptos::prelude::LeptosOptions;
 use tower::ServiceExt;
-use web_server::routes::{AppState, build_router};
+use web_server::{
+    github::RepoService,
+    routes::{AppState, build_router},
+};
 
 fn test_app() -> axum::Router {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let bundle = Arc::new(load_from_dir(&root.join("data")).expect("data dir should load"));
+    let repos = Arc::new(RepoService::offline_only(bundle.fallback_repos.clone()));
     let leptos_options = LeptosOptions::builder()
         .output_name("hytam-website")
         .site_root("target/site")
@@ -21,6 +25,7 @@ fn test_app() -> axum::Router {
     let state = AppState {
         leptos_options,
         content: bundle,
+        repos,
     };
     build_router(state, &root.join("assets"))
 }
@@ -137,4 +142,14 @@ async fn members_page_lists_all_nine_owners_and_supports_filter_and_detail() {
     let tbody = &filter_body[tbody_start..tbody_start + tbody_end];
     assert!(tbody.contains("aw4e"));
     assert!(!tbody.contains("ScaredChallenger"));
+}
+
+#[tokio::test]
+async fn repos_page_renders_fallback_repos_and_status() {
+    let (status, _, body) = get_text(test_app(), "/repos").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.contains("git log --oneline"));
+    assert!(body.contains("offline-fallback"));
+    assert!(body.contains("https://github.com/Hytam-Tech/website"));
+    assert!(body.contains(".github"));
 }

@@ -680,6 +680,88 @@ kbd {
 .swatch--5 { background: var(--accent); }
 .swatch--6 { background: var(--fg); }
 
+/* --- Window 2:repos (git log --oneline + tree) --- */
+
+.repos-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.repos-status-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem 0;
+  color: var(--fg-muted);
+}
+
+.source-badge {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.repo-log-list,
+.repo-tree-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.repo-log-item {
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--border-active);
+}
+
+.repo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.repo-date {
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+}
+
+.repo-name {
+  font-weight: 700;
+}
+
+.repo-stars {
+  color: var(--warn);
+  font-size: 0.88rem;
+}
+
+.repo-desc {
+  margin: 0.35rem 0 0 0;
+  color: var(--fg-muted);
+}
+
+.repo-tree-root {
+  margin: 0 0 0.4rem 0;
+  font-weight: 700;
+  color: var(--accent-2);
+}
+
+.repo-tree-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0;
+}
+
 .home-grid {
   position: relative;
   min-height: 100%;

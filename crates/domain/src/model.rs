@@ -209,6 +209,35 @@ pub enum DataSourceStatus {
     LocalFallback,
 }
 
+impl DataSourceStatus {
+    /// Short badge label shown in UI headers.
+    #[must_use]
+    pub const fn badge(self) -> &'static str {
+        match self {
+            Self::Live => "live",
+            Self::Cached => "cached",
+            Self::StaleCache => "stale-cache",
+            Self::LocalFallback => "offline-fallback",
+        }
+    }
+}
+
+/// Repository list paired with its cache/fallback status.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReposPayload {
+    pub repos: Vec<Repo>,
+    pub source: DataSourceStatus,
+}
+
+/// Extracts `YYYY-MM-DD` from an ISO-8601 timestamp string, returning `"-"` if unavailable.
+#[must_use]
+pub fn format_iso_date(iso: Option<&str>) -> &str {
+    match iso.and_then(|s| s.get(..10)) {
+        Some(date) => date,
+        None => "-",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -231,5 +260,14 @@ mod tests {
         }
         assert_eq!(WindowId::from_route("/security"), WindowId::Contribute);
         assert_eq!(WindowId::from_route("/members/luciaans"), WindowId::Members);
+    }
+
+    #[test]
+    fn iso_date_and_source_badge() {
+        assert_eq!(format_iso_date(Some("2026-11-30T12:34:56Z")), "2026-11-30");
+        assert_eq!(format_iso_date(Some("short")), "-");
+        assert_eq!(format_iso_date(None), "-");
+        assert_eq!(DataSourceStatus::Live.badge(), "live");
+        assert_eq!(DataSourceStatus::LocalFallback.badge(), "offline-fallback");
     }
 }
