@@ -115,7 +115,7 @@ stateDiagram-v2
     state AttachedNormal {
         [*] --> NormalInput
         NormalInput --> PrefixArmed: "Ctrl+B atau klik [^B]"
-        PrefixArmed --> NormalInput: "0-5 / n / p / % / double-quote / o / z / c / Esc / timeout 1500ms"
+        PrefixArmed --> NormalInput: "0-5 / n / p / % / double-quote / o / z / c / Esc / tombol lain"
         PrefixArmed --> CommandPalette: "Tekan :"
         PrefixArmed --> HelpOverlay: "Tekan ?"
         NormalInput --> CommandPalette: "Tekan : (di luar input teks)"
@@ -249,7 +249,7 @@ Logika layout dan state `tmux` dipisah penuh dari DOM/Leptos agar bisa di-unit-t
 - `TmuxState`: menyimpan `session_name: "hytam"`, `windows: Vec<WindowState>`, `active_window: usize`, `mode: InputMode`, `theme: ThemeId`, `crt_enabled: bool`, `boot_dismissed: bool`, `matrix_enabled: bool`.
 
 ### 4.2 Pure Reducer & Keymap
-- Fungsi inti: `pub fn reduce(state: &mut TmuxState, action: TmuxAction) -> Vec<UiEffect>`.
+- Fungsi inti: `pub fn reduce(&mut self, action: Action) -> Option<Effect>` pada `TmuxState` (lihat `ADR-011` untuk alasan perbedaan dari rancangan awal `Vec<UiEffect>`, prefix tanpa timeout, dan window fixed).
 - Contoh `TmuxAction`: `TriggerPrefix`, `SelectWindow(usize)`, `NextWindow`, `PrevWindow`, `SplitPane(SplitDir)`, `FocusNextPane`, `ToggleZoom`, `Detach`, `Reattach`, `NewScratchWindow`, `OpenPalette`, `ToggleHelp`, `CloseOverlay`, `DismissBoot`, `SetTheme(ThemeId)`.
 - `UiEffect`: `NavigateRoute(&'static str)`, `PersistTheme(ThemeId)`, `FocusPaletteInput`, `None`.
 - Di `web-app`, `window_event_listener(ev::keydown, ...)` memetakan `KeyboardEvent` -> `TmuxAction` **hanya** jika fokus tidak berada pada elemen `<input>`/`<textarea>`/`<select>` (kecuali `Esc` atau `Ctrl+B`), dan mengabaikan event bila `ctrlKey+shift` atau modifier OS lain aktif.

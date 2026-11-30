@@ -74,6 +74,25 @@ async fn ssr_routes_render_tmux_shell() {
 }
 
 #[tokio::test]
+async fn ssr_renders_virtual_keys_and_marks_active_window() {
+    let (_, _, body) = get_text(test_app(), "/repos").await;
+    // Touch/mouse users need the tmux prefix without a keyboard.
+    assert!(body.contains("[ ^B ]"));
+    assert!(body.contains("aria-label=\"Buka command palette\""));
+    // Overlays stay closed until the client arms them.
+    assert!(!body.contains("tmux-overlay"));
+    assert!(!body.contains("tmux-hints"));
+    // The window tab for the current URL is flagged for assistive tech.
+    // The status bar comes last in the document; earlier hits are the page title and heading.
+    let tab_start = body.rfind("2:repos").expect("repos tab rendered");
+    let tab_head = &body[tab_start.saturating_sub(300)..tab_start];
+    assert!(
+        tab_head.contains("aria-current=\"page\""),
+        "active tab not flagged: {tab_head}"
+    );
+}
+
+#[tokio::test]
 async fn static_css_and_robots_served() {
     let (css_status, _, css_body) = get_text(test_app(), "/style/main.css").await;
     assert_eq!(css_status, StatusCode::OK);

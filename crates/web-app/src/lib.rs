@@ -1,6 +1,7 @@
 //! Isomorphic Leptos SSR/WASM UI for Hytam Tech.
 
 pub mod app;
+pub mod tmux_ui;
 
 pub use app::{App, shell};
 

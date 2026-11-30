@@ -84,3 +84,18 @@ Catatan singkat keputusan arsitektur (format ADR) untuk proyek website **Hytam T
 - **Konteks:** Pada beberapa browser (seperti Firefox/Edge tertentu atau mobile tanpa keyboard fisik), `Ctrl+B` bisa memicu bookmark sidebar atau tidak tersedia di layar sentuh.
 - **Keputusan:** Tangkap `Ctrl+B` dengan `preventDefault()` saat fokus tidak di input form, **dan** sediakan tombol klik/tap `[ ^B ]` serta `[:]` di status bar bawah agar fitur prefix `tmux` tetap 100% bisa diakses lewat mouse/touch/screen reader.
 - **Konsekuensi:** Tidak ada fungsi `tmux` yang terkunci hanya di keyboard desktop.
+
+---
+
+## ADR-011: Perilaku Engine Tmux di Fase 2
+- **Status:** Accepted
+- **Konteks:** `docs/ARCHITECTURE.md` menggambar prefix timeout 1500 ms, `reduce` yang mengembalikan `Vec<UiEffect>`, dan window `6:ngopi` untuk `Ctrl+B c`. Saat implementasi ketiganya disederhanakan.
+- **Keputusan:**
+  1. **Tanpa timeout prefix.** Tmux asli juga menunggu tanpa batas; `Esc` atau tombol tak dikenal membatalkan. Menghindari timer di WASM dan state yang berubah sendiri.
+  2. **`reduce` mengembalikan `Option<Effect>`** (`Navigate` atau `Notice`), karena tiap action menghasilkan paling banyak satu efek.
+  3. **`Ctrl+B c` hanya menampilkan notice** (easter egg). Window tetap 6 dan fixed, sehingga setiap window selalu punya URL SSR nyata.
+  4. **URL adalah sumber kebenaran window aktif.** Link klik dan tombol back masuk lewat `Action::SyncRoute`; `Ctrl+B 0-5/n/p` memanggil `navigate`.
+  5. **Split selalu 50/50 dan maksimal 6 pane per window** (`MAX_PANES`); resize ditunda sampai diminta.
+  6. **Tombol `Shift`/`Control`/`Alt`/`Meta` diabaikan saat prefix aktif**, kalau tidak `Ctrl+B %` akan batal begitu `Shift` ditekan.
+  7. **Hint prefix berupa tombol klik** agar split/zoom/detach bisa dipakai di layar sentuh tanpa keyboard.
+- **Konsekuensi:** Layout pane hanya hidup di memori client dan reset saat reload. Mengubah layout me-remount halaman di pane utama (state lokal halaman, misalnya filter Fase 3, ikut hilang).

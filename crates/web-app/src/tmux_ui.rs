@@ -1,0 +1,385 @@
+//! Interactive tmux shell: pane tree, status bar, prefix hints, and overlays.
+//!
+//! All state transitions live in `domain::tmux`; this module only maps DOM events to
+//! [`Action`]s and renders the resulting [`TmuxState`].
+
+use domain::{
+    Action, Effect as TmuxEffect, InputMode, KeyInput, LayoutNode, PaneId, SplitDir, TmuxState,
+    WindowId, key_to_action,
+};
+use leptos::{ev, prelude::*, wasm_bindgen::JsCast, web_sys};
+use leptos_router::{
+    NavigateOptions,
+    hooks::{use_location, use_navigate},
+};
+
+use crate::app::AppRoutes;
+
+/// Prefix commands as `(key, description, action)`; shared by the hint strip and help dialog.
+const BINDINGS: [(&str, &str, Action); 10] = [
+    ("n", "window berikutnya", Action::NextWindow),
+    ("p", "window sebelumnya", Action::PrevWindow),
+    ("%", "split kiri/kanan", Action::Split(SplitDir::LeftRight)),
+    ("\"", "split atas/bawah", Action::Split(SplitDir::TopBottom)),
+    ("o", "ganti pane", Action::NextPane),
+    ("z", "zoom pane", Action::ToggleZoom),
+    ("d", "detach session", Action::Detach),
+    ("c", "new window", Action::NewWindow),
+    (":", "command palette", Action::OpenPalette),
+    ("?", "daftar keybinding", Action::OpenHelp),
+];
+
+/// Shared handle every tmux component reads from context.
+#[derive(Clone, Copy)]
+struct Tmux {
+    state: RwSignal<TmuxState>,
+    notice: RwSignal<Option<&'static str>>,
+    dispatch: Callback<Action>,
+}
+
+/// True when the key event comes from a form field the user is typing into.
+fn in_text_field(event: &web_sys::KeyboardEvent) -> bool {
+    event
+        .target()
+        .and_then(|target| target.dyn_into::<web_sys::HtmlElement>().ok())
+        .is_some_and(|el| {
+            el.is_content_editable()
+                || matches!(el.tag_name().as_str(), "INPUT" | "TEXTAREA" | "SELECT")
+        })
+}
+
+/// Whole tmux viewport: panes, status bar, and overlays. Must live inside a `<Router>`.
+#[component]
+pub fn TmuxShell() -> impl IntoView {
+    let location = use_location();
+    let navigate = use_navigate();
+    let state = RwSignal::new(TmuxState::new(WindowId::from_route(
+        &location.pathname.get_untracked(),
+    )));
+    let notice = RwSignal::new(None::<&'static str>);
+
+    let dispatch = Callback::new(move |action: Action| {
+        notice.set(None);
+        match state.try_update(|s| s.reduce(action)).flatten() {
+            Some(TmuxEffect::Navigate(window)) => {
+                navigate(window.route(), NavigateOptions::default());
+            }
+            Some(TmuxEffect::Notice(message)) => notice.set(Some(message)),
+            None => {}
+        }
+    });
+    provide_context(Tmux {
+        state,
+        notice,
+        dispatch,
+    });
+
+    // URL is the source of truth for the active window (links, back button, SSR).
+    Effect::new(move |_| {
+        dispatch.run(Action::SyncRoute(WindowId::from_route(
+            &location.pathname.get(),
+        )));
+    });
+
+    let _ = window_event_listener(ev::keydown, move |event: web_sys::KeyboardEvent| {
+        let key = event.key();
+        let input = KeyInput {
+            key: &key,
+            ctrl: event.ctrl_key(),
+            alt: event.alt_key(),
+            meta: event.meta_key(),
+        };
+        // Typing in a field keeps its keys, except the prefix and Escape.
+        let is_prefix = input.ctrl && key.eq_ignore_ascii_case("b");
+        if in_text_field(&event) && !is_prefix && key != "Escape" {
+            return;
+        }
+        let mode = state.with_untracked(|s| s.mode);
+        if let Some(action) = key_to_action(mode, &input) {
+            event.prevent_default();
+            dispatch.run(action);
+        }
+    });
+
+    // Re-render the tree only when the layout or zoom target changes, not on focus or mode,
+    // so the routed page inside the primary pane is not remounted on every keypress.
+    let panes = Memo::new(move |_| {
+        state.with(|s| {
+            let window = s.window();
+            (window.layout.clone(), window.zoomed.then_some(window.focus))
+        })
+    });
+
+    view! {
+        <div class="tmux-viewport">
+            <main class="tmux-panes" aria-label="Hytam Tech terminal workspace">
+                {move || match panes.get() {
+                    (_, Some(focus)) => view! { <Pane id=focus/> }.into_any(),
+                    (layout, None) => render_node(&layout),
+                }}
+            </main>
+            <Overlays/>
+            <StatusBar/>
+        </div>
+    }
+}
+
+fn render_node(node: &LayoutNode) -> AnyView {
+    match node {
+        LayoutNode::Leaf(id) => view! { <Pane id=*id/> }.into_any(),
+        LayoutNode::Split { dir, first, second } => {
+            let class = match dir {
+                SplitDir::LeftRight => "tmux-split tmux-split--lr",
+                SplitDir::TopBottom => "tmux-split tmux-split--tb",
+            };
+            view! {
+                <div class=class>{render_node(first)}{render_node(second)}</div>
+            }
+            .into_any()
+        }
+    }
+}
+
+#[component]
+fn Pane(id: PaneId) -> impl IntoView {
+    let tmux = expect_context::<Tmux>();
+    let active = move || tmux.state.with(|s| s.window().focus == id);
+
+    view! {
+        <section
+            class="tmux-pane"
+            class:tmux-pane--active=active
+            aria-label=format!("pane {}", id.0)
+        >
+            {if id == PaneId::PRIMARY {
+                view! { <AppRoutes/> }.into_any()
+            } else {
+                view! { <ShellPane/> }.into_any()
+            }}
+        </section>
+    }
+}
+
+/// Extra panes created by splits: an idle shell prompt for now.
+#[component]
+fn ShellPane() -> impl IntoView {
+    view! {
+        <p class="tmux-prompt">
+            "guest@hytam:~$ "<span class="tmux-cursor" aria-hidden="true">"▮"</span>
+        </p>
+        // TODO(edit-me): copy pane kosong.
+        <p class="tmux-muted">"Pane kosong. Tekan Ctrl+B lalu o buat balik ke pane lain."</p>
+    }
+}
+
+#[component]
+fn StatusBar() -> impl IntoView {
+    let tmux = expect_context::<Tmux>();
+    let location = use_location();
+    let active_window = move || WindowId::from_route(&location.pathname.get());
+    let zoomed = move || tmux.state.with(|s| s.window().zoomed);
+    let armed = move || tmux.state.with(|s| s.mode == InputMode::PrefixArmed);
+
+    view! {
+        <nav class="tmux-status-bar" aria-label="Tmux window bar">
+            <div class="tmux-status-left">
+                <span class="tmux-session-badge">"[hytam]"</span>
+                <div class="tmux-windows">
+                    {WindowId::ALL
+                        .into_iter()
+                        .map(|win| {
+                            let is_active = move || active_window() == win;
+                            view! {
+                                <a
+                                    href=win.route()
+                                    class="tmux-win-tab"
+                                    class:tmux-win-tab--active=is_active
+                                    aria-current=move || is_active().then_some("page")
+                                >
+                                    {win.label()}
+                                    {move || (is_active() && zoomed()).then_some(" Z")}
+                                </a>
+                            }
+                        })
+                        .collect_view()}
+                </div>
+            </div>
+            <span class="tmux-notice" role="status">{move || tmux.notice.get()}</span>
+            <div class="tmux-status-keys">
+                <button
+                    type="button"
+                    class="tmux-vkey"
+                    class:tmux-vkey--armed=armed
+                    aria-label="Tmux prefix Ctrl+B"
+                    aria-pressed=move || if armed() { "true" } else { "false" }
+                    on:click=move |_| tmux.dispatch.run(Action::ArmPrefix)
+                >
+                    "[ ^B ]"
+                </button>
+                <button
+                    type="button"
+                    class="tmux-vkey"
+                    aria-label="Buka command palette"
+                    on:click=move |_| tmux.dispatch.run(Action::OpenPalette)
+                >
+                    "[:]"
+                </button>
+                <button
+                    type="button"
+                    class="tmux-vkey"
+                    aria-label="Daftar keybinding"
+                    on:click=move |_| tmux.dispatch.run(Action::OpenHelp)
+                >
+                    "[?]"
+                </button>
+            </div>
+            <div class="tmux-status-right">
+                <span>"hytam-hq"</span>
+                <span>"rust 🦀"</span>
+            </div>
+        </nav>
+    }
+}
+
+#[component]
+fn Overlays() -> impl IntoView {
+    let tmux = expect_context::<Tmux>();
+    let mode = Memo::new(move |_| tmux.state.with(|s| s.mode));
+
+    move || match mode.get() {
+        InputMode::Normal => ().into_any(),
+        InputMode::PrefixArmed => view! { <PrefixHints/> }.into_any(),
+        InputMode::Palette => view! { <PaletteDialog/> }.into_any(),
+        InputMode::Help => view! { <HelpDialog/> }.into_any(),
+        InputMode::Detached => view! { <DetachedDialog/> }.into_any(),
+    }
+}
+
+/// Clickable version of the prefix keymap so touch users never need a keyboard.
+#[component]
+fn PrefixHints() -> impl IntoView {
+    let tmux = expect_context::<Tmux>();
+
+    view! {
+        <div class="tmux-hints" role="group" aria-label="Pilih perintah tmux">
+            <span class="tmux-hints-title">"^B →"</span>
+            <span class="tmux-muted">"0-5 pindah window"</span>
+            {BINDINGS
+                .into_iter()
+                .map(|(key, description, action)| {
+                    view! {
+                        <button
+                            type="button"
+                            class="tmux-vkey"
+                            on:click=move |_| tmux.dispatch.run(action)
+                        >
+                            <kbd>{key}</kbd>
+                            " "
+                            {description}
+                        </button>
+                    }
+                })
+                .collect_view()}
+            <button
+                type="button"
+                class="tmux-vkey"
+                on:click=move |_| tmux.dispatch.run(Action::Cancel)
+            >
+                <kbd>"Esc"</kbd>
+                " batal"
+            </button>
+        </div>
+    }
+}
+
+#[component]
+fn HelpDialog() -> impl IntoView {
+    let tmux = expect_context::<Tmux>();
+
+    view! {
+        <div class="tmux-overlay">
+            <div class="tmux-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+                <h2 id="help-title">"tmux keybindings"</h2>
+                <p>
+                    "Prefix: "<kbd>"Ctrl+B"</kbd>" (atau tombol [ ^B ] di status bar), lalu:"
+                </p>
+                <ul class="tmux-keylist">
+                    <li><kbd>"0-5"</kbd>" — pindah ke window bernomor"</li>
+                    {BINDINGS
+                        .into_iter()
+                        .map(|(key, description, _)| {
+                            view! { <li><kbd>{key}</kbd>" — "{description}</li> }
+                        })
+                        .collect_view()}
+                </ul>
+                <p>
+                    "Tanpa prefix: "<kbd>":"</kbd>" command palette, "<kbd>"?"</kbd>
+                    " bantuan ini, "<kbd>"Esc"</kbd>" tutup."
+                </p>
+                <button
+                    type="button"
+                    class="tmux-vkey"
+                    on:click=move |_| tmux.dispatch.run(Action::Cancel)
+                >
+                    "[ Esc ] tutup"
+                </button>
+            </div>
+        </div>
+    }
+}
+
+/// Placeholder until the real command palette lands in Phase 5.
+#[component]
+fn PaletteDialog() -> impl IntoView {
+    let tmux = expect_context::<Tmux>();
+
+    view! {
+        <div class="tmux-overlay">
+            <div
+                class="tmux-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="palette-title"
+            >
+                <h2 id="palette-title">"command palette"</h2>
+                <p class="tmux-prompt">":"</p>
+                // TODO(edit-me): copy sementara sampai palette jadi di Fase 5.
+                <p>"Command palette masih di-compile. Balik lagi nanti, atau tekan Esc buat kabur."</p>
+                <button
+                    type="button"
+                    class="tmux-vkey"
+                    on:click=move |_| tmux.dispatch.run(Action::Cancel)
+                >
+                    "[ Esc ] tutup"
+                </button>
+            </div>
+        </div>
+    }
+}
+
+#[component]
+fn DetachedDialog() -> impl IntoView {
+    let tmux = expect_context::<Tmux>();
+
+    view! {
+        <div class="tmux-overlay tmux-overlay--solid">
+            <div
+                class="tmux-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="detached-title"
+            >
+                <pre id="detached-title">"[detached (from session hytam)]"</pre>
+                // TODO(edit-me): copy detach.
+                <p>"Session masih hidup di markas. Tekan Enter atau klik buat nyambung lagi:"</p>
+                <button
+                    type="button"
+                    class="tmux-vkey"
+                    on:click=move |_| tmux.dispatch.run(Action::Reattach)
+                >
+                    "$ tmux attach -t hytam"
+                </button>
+            </div>
+        </div>
+    }
+}
