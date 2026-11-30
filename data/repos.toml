@@ -1,0 +1,17 @@
+# Fallback statis daftar repo publik Hytam-Tech jika GitHub API sedang limit/offline.
+
+[[repos]]
+name = "website"
+description = "Official tmux-themed Rust website for Hytam Tech (Rust On TOP!)"
+html_url = "https://github.com/Hytam-Tech/website"
+language = "Rust"
+stargazers_count = 0
+updated_at = "2026-11-30T00:00:00Z"
+
+[[repos]]
+name = ".github"
+description = "Organization profile, CONTRIBUTING.md, and SECURITY.md for Hytam Tech"
+html_url = "https://github.com/Hytam-Tech/.github"
+language = "Markdown"
+stargazers_count = 0
+updated_at = "2026-11-30T00:00:00Z"

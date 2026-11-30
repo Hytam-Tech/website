@@ -1,0 +1,44 @@
+# Koleksi meme coding Indonesia untuk window 4:memes & :fortune.
+# TODO(edit-me): tambah meme lokal di sini (tanpa hotlink gambar berhak cipta).
+
+[[memes]]
+id = "when-yah"
+category = "jago-ngoding"
+title = "WHEN YAH JAGO NGODING"
+body = "TODO(edit-me): Buka VS Code niat bikin OS, 2 jam kemudian masih milih font & tema tmux."
+ascii = """
++----------------------------------+
+|  WHEN YAH JAGO NGODING           |
+|  *masih baca error E0382*        |
++----------------------------------+
+"""
+
+[[memes]]
+id = "borrow-checker-nego"
+category = "borrow-checker"
+title = "Nego Sama Borrow Checker"
+body = "TODO(edit-me): Me: 'Pinjam sebentar doang bang.' rustc: 'error[E0502]: cannot borrow as mutable because it is also borrowed as immutable.'"
+
+[[memes]]
+id = "males-ngoding"
+category = "males-ngoding"
+title = "Mode Hemat Energi"
+body = "TODO(edit-me): Bilangnya 'orang males belajar ngoding', tapi Cargo.lock-nya 400 crate."
+
+[[memes]]
+id = "compile-error-kemenangan"
+category = "compile-error"
+title = "100 Errors -> 1 Warning"
+body = "TODO(edit-me): Rasanya nge-fix satu semicolon terus 47 compile error tiba-tiba hilang semua."
+
+[[memes]]
+id = "works-on-my-machine"
+category = "works-on-my-machine"
+title = "Works on My Machine"
+body = "TODO(edit-me): Di laptop jalan, di Docker meledak -> yaudah kirim laptopnya ke server."
+
+[[memes]]
+id = "jomok-unwrap"
+category = "jomok-coding"
+title = "Jomok `.unwrap()` di Production"
+body = "TODO(edit-me): Senior: 'Jangan pakai .unwrap() di prod.' Junior: `.expect(\"tolong jangan panic pls\")`."

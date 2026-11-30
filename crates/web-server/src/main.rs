@@ -1,0 +1,68 @@
+use std::sync::Arc;
+
+use content::load_from_dir;
+use leptos::prelude::{LeptosOptions, get_configuration};
+use tokio::net::TcpListener;
+use tracing_subscriber::{EnvFilter, fmt};
+use web_server::{
+    config::AppConfig,
+    routes::{AppState, build_router},
+};
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let filter = EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| EnvFilter::new("web_server=info,tower_http=info"));
+    fmt().with_env_filter(filter).init();
+
+    let cfg = AppConfig::from_env()?;
+    let bundle = Arc::new(load_from_dir(&cfg.data_dir)?);
+
+    let leptos_options = match get_configuration(None) {
+        Ok(conf) => conf.leptos_options,
+        Err(_) => LeptosOptions::builder()
+            .output_name("hytam-website")
+            .site_root("target/site")
+            .site_pkg_dir("pkg")
+            .site_addr(cfg.listen_addr)
+            .build(),
+    };
+
+    let state = AppState {
+        leptos_options,
+        content: bundle,
+    };
+
+    let app = build_router(state, &cfg.assets_dir);
+    let listener = TcpListener::bind(cfg.listen_addr).await?;
+    tracing::info!(addr = %cfg.listen_addr, "hytam-website server listening");
+
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
+    Ok(())
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        if let Ok(mut sig) =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            sig.recv().await;
+        }
+    };
+
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        () = ctrl_c => {},
+        () = terminate => {},
+    }
+    tracing::info!("shutdown signal received");
+}

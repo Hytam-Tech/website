@@ -1,0 +1,110 @@
+# Daftar 9 Owner Hytam Tech (membership GitHub private -> dikelola statis di sini).
+# TODO(edit-me): sesuaikan bio_one_liner_meme, stack, status_joke, dan links tiap member.
+
+[[members]]
+display_name = "Adibayu Luthfiansyah Setyawan"
+github = "Adibayuluthfiansyah"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Ngoding Rust biar dikira jago padahal berantem sama lifetime."
+stack = ["Rust", "Systems", "Backend"]
+status_joke = "TODO(edit-me): Lagi nego sama borrow checker"
+cpu_pct = 69.4
+mem_pct = 18.2
+[members.links]
+github = "https://github.com/Adibayuluthfiansyah"
+
+[[members]]
+display_name = "awe"
+github = "aw4e"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): WHEN YAH JAGO NGODING, sementara Cargo build dulu."
+stack = ["Rust", "CLI", "Linux"]
+status_joke = "TODO(edit-me): Menunggu `cargo build --release` kelar"
+cpu_pct = 88.1
+mem_pct = 24.5
+[members.links]
+github = "https://github.com/aw4e"
+
+[[members]]
+display_name = "aydin shidqi"
+github = "aydinsak"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Zero-cost abstraction, biaya mentalnya doang yang mahal."
+stack = ["Rust", "Web", "Tooling"]
+status_joke = "TODO(edit-me): Refactor ke-7 hari ini"
+cpu_pct = 42.0
+mem_pct = 15.8
+[members.links]
+github = "https://github.com/aydinsak"
+
+[[members]]
+display_name = "orangmalesbelajarngoding"
+github = "dasbasic"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Males belajar ngoding tapi entah kenapa nyemplung ke Rust."
+stack = ["Rust", "Scripting", "Networking"]
+status_joke = "TODO(edit-me): AFK nyeduh kopi sachet"
+cpu_pct = 12.5
+mem_pct = 9.4
+[members.links]
+github = "https://github.com/dasbasic"
+
+[[members]]
+display_name = "Dawn"
+github = "Dawnistrator"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Tidur itu mitos, `rustc` error itu nyata."
+stack = ["Rust", "Infra", "Security"]
+status_joke = "TODO(edit-me): Online jam 2 pagi (UTC+7)"
+cpu_pct = 77.7
+mem_pct = 21.0
+[members.links]
+github = "https://github.com/Dawnistrator"
+
+[[members]]
+display_name = "Faarrel"
+github = "Faarrel"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Kalau panic jangan lupa `.unwrap_or_default()`."
+stack = ["Rust", "Backend", "DevOps"]
+status_joke = "TODO(edit-me): Menghindari `.unwrap()` di prod"
+cpu_pct = 55.3
+mem_pct = 16.6
+[members.links]
+github = "https://github.com/Faarrel"
+
+[[members]]
+display_name = "Lucians K."
+github = "luciaans"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Pakai `tmux` biar kelihatan sibuk di kafe."
+stack = ["Rust", "Axum", "Leptos"]
+status_joke = "TODO(edit-me): Split pane 12 biji tanpa alasan"
+cpu_pct = 91.2
+mem_pct = 27.3
+[members.links]
+github = "https://github.com/luciaans"
+
+[[members]]
+display_name = "Novi Herlambang"
+github = "NoviHe"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Bug bukan kesalahan, itu fitur undocumented."
+stack = ["Rust", "Data", "Backend"]
+status_joke = "TODO(edit-me): It works on my ThinkPad"
+cpu_pct = 38.9
+mem_pct = 14.1
+[members.links]
+github = "https://github.com/NoviHe"
+
+[[members]]
+display_name = "Chandra Adi"
+github = "ScaredChallenger"
+role = "Owner"
+bio_one_liner_meme = "TODO(edit-me): Siap menantang `unsafe {}` (tapi tetep dicek Clippy)."
+stack = ["Rust", "Performance", "Systems"]
+status_joke = "TODO(edit-me): Lagi ngejar 0 warnings"
+cpu_pct = 64.0
+mem_pct = 19.5
+[members.links]
+github = "https://github.com/ScaredChallenger"

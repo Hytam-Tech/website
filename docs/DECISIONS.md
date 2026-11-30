@@ -71,8 +71,8 @@ Catatan singkat keputusan arsitektur (format ADR) untuk proyek website **Hytam T
 
 ---
 
-## ADR-009: Usulan Lisensi Proyek — Dual `MIT OR Apache-2.0`
-- **Status:** Proposed (Menunggu Konfirmasi User)
+## ADR-009: Lisensi Proyek — Dual `MIT OR Apache-2.0`
+- **Status:** Accepted
 - **Konteks:** Belum ada file `LICENSE` di repo. Ekosistem Rust standar (termasuk `crates.io` dan `cargo-deny`) umumnya memakai dual-license `MIT OR Apache-2.0` (atau `MIT` saja untuk website org).
 - **Keputusan:** Mengusulkan **Dual `MIT OR Apache-2.0`**, dan menanyakan preferensi final ke user saat review Fase 0 sebelum membuat file `LICENSE` di Fase 1.
 - **Konsekuensi:** Kompatibel penuh dengan seluruh ekosistem Rust.
