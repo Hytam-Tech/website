@@ -22,9 +22,11 @@ const HYTAM_ASCII: &str = r#"
 
 /// Document shell rendered by Axum SSR for every page request.
 pub fn shell(options: LeptosOptions) -> impl IntoView {
+    let theme = ssr_theme_from_cookie();
+
     view! {
         <!DOCTYPE html>
-        <html lang="id" class=ThemeId::default().css_class()>
+        <html lang="id" class=theme.css_class()>
             <head>
                 <meta charset="utf-8"/>
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -37,6 +39,21 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
             </body>
         </html>
     }
+}
+
+fn ssr_theme_from_cookie() -> ThemeId {
+    #[cfg(feature = "ssr")]
+    {
+        if let Some(parts) = use_context::<http::request::Parts>()
+            && let Some(cookie) = parts
+                .headers
+                .get(http::header::COOKIE)
+                .and_then(|v| v.to_str().ok())
+        {
+            return domain::parse_theme_cookie(cookie);
+        }
+    }
+    ThemeId::default()
 }
 
 /// Root isomorphic Leptos application: meta tags plus the tmux shell inside the router.

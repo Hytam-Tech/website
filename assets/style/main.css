@@ -762,6 +762,155 @@ kbd {
   padding: 0.2rem 0;
 }
 
+/* --- Phase 5: Command Palette, Boot Sequence, & Matrix --- */
+
+.palette-dialog {
+  width: min(46rem, 94vw);
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.palette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.palette-head h2 {
+  margin: 0;
+}
+
+.palette-log {
+  max-height: 40vh;
+  overflow-y: auto;
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  padding: 0.6rem 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.palette-cmd {
+  margin: 0;
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.palette-out {
+  margin: 0.2rem 0 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--fg);
+}
+
+.palette-form {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--bg-pane);
+  border: 1px solid var(--border-active);
+  padding: 0.35rem 0.5rem;
+}
+
+.palette-prompt-label {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.palette-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.palette-themes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.boot-box {
+  width: min(42rem, 92vw);
+}
+
+.boot-log {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 1rem 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.boot-ok {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.boot-fail {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.matrix-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  overflow: hidden;
+}
+
+.matrix-streams {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.matrix-col {
+  margin: 0;
+  color: var(--accent-2);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.2rem;
+  animation: matrix-fall 4s linear infinite;
+}
+
+.matrix-close {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-elevated);
+}
+
+@keyframes matrix-fall {
+  0% {
+    transform: translateY(-20%);
+  }
+  100% {
+    transform: translateY(20%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrix-col {
+    animation: none;
+  }
+}
+
 .home-grid {
   position: relative;
   min-height: 100%;

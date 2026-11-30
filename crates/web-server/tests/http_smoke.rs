@@ -153,3 +153,21 @@ async fn repos_page_renders_fallback_repos_and_status() {
     assert!(body.contains("https://github.com/Hytam-Tech/website"));
     assert!(body.contains(".github"));
 }
+
+#[tokio::test]
+async fn theme_cookie_sets_ssr_html_class() {
+    let resp = test_app()
+        .oneshot(
+            Request::builder()
+                .uri("/")
+                .header(http::header::COOKIE, "hytam_theme=gruvbox")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let bytes = resp.into_body().collect().await.unwrap().to_bytes();
+    let html = String::from_utf8_lossy(&bytes);
+    assert!(html.contains("class=\"theme-gruvbox\""));
+}

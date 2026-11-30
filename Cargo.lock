@@ -3457,10 +3457,12 @@ version = "0.1.0"
 dependencies = [
  "console_error_panic_hook",
  "domain",
+ "http",
  "leptos",
  "leptos_meta",
  "leptos_router",
  "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

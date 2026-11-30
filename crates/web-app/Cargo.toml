@@ -14,17 +14,21 @@ leptos = { workspace = true }
 leptos_router = { workspace = true }
 leptos_meta = { workspace = true }
 wasm-bindgen = { workspace = true, optional = true }
+web-sys = { workspace = true, optional = true }
 console_error_panic_hook = { workspace = true, optional = true }
+http = { workspace = true, optional = true }
 
 [features]
 default = []
 hydrate = [
     "leptos/hydrate",
     "dep:wasm-bindgen",
+    "dep:web-sys",
     "dep:console_error_panic_hook",
 ]
 ssr = [
     "leptos/ssr",
     "leptos_router/ssr",
     "leptos_meta/ssr",
+    "dep:http",
 ]

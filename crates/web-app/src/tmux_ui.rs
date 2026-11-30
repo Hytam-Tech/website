@@ -4,8 +4,8 @@
 //! [`Action`]s and renders the resulting [`TmuxState`].
 
 use domain::{
-    Action, Effect as TmuxEffect, InputMode, KeyInput, LayoutNode, PaneId, SplitDir, TmuxState,
-    WindowId, key_to_action,
+    Action, Effect as TmuxEffect, InputMode, KeyInput, LayoutNode, PaneId, SplitDir, ThemeId,
+    TmuxState, WindowId, key_to_action,
 };
 use leptos::{ev, prelude::*, wasm_bindgen::JsCast, web_sys};
 use leptos_router::{
@@ -13,7 +13,11 @@ use leptos_router::{
     hooks::{use_location, use_navigate},
 };
 
-use crate::app::AppRoutes;
+use crate::{
+    app::AppRoutes,
+    boot::{BootOverlay, MatrixOverlay, dismiss_boot_overlay, should_run_boot_sequence},
+    palette::PaletteDialog,
+};
 
 /// Prefix commands as `(key, description, action)`; shared by the hint strip and help dialog.
 const BINDINGS: [(&str, &str, Action); 10] = [
@@ -35,6 +39,10 @@ struct Tmux {
     state: RwSignal<TmuxState>,
     notice: RwSignal<Option<&'static str>>,
     dispatch: Callback<Action>,
+    theme: RwSignal<ThemeId>,
+    crt: RwSignal<bool>,
+    matrix: RwSignal<bool>,
+    show_boot: RwSignal<bool>,
 }
 
 /// True when the key event comes from a form field the user is typing into.
@@ -57,6 +65,10 @@ pub fn TmuxShell() -> impl IntoView {
         &location.pathname.get_untracked(),
     )));
     let notice = RwSignal::new(None::<&'static str>);
+    let theme = RwSignal::new(ThemeId::default());
+    let crt = RwSignal::new(false);
+    let matrix = RwSignal::new(false);
+    let show_boot = RwSignal::new(false);
 
     let dispatch = Callback::new(move |action: Action| {
         notice.set(None);
@@ -72,6 +84,35 @@ pub fn TmuxShell() -> impl IntoView {
         state,
         notice,
         dispatch,
+        theme,
+        crt,
+        matrix,
+        show_boot,
+    });
+
+    // Run boot sequence once per browser session on `/`, and sync initial theme class.
+    Effect::new(move |_| {
+        if cfg!(feature = "hydrate") {
+            if let Some(root) = leptos::prelude::window()
+                .document()
+                .and_then(|d| d.document_element())
+            {
+                let cls = root.class_name();
+                if let Some(found) = ThemeId::ALL
+                    .into_iter()
+                    .find(|t| cls.contains(t.css_class()))
+                {
+                    theme.set(found);
+                }
+            }
+            if should_run_boot_sequence() {
+                show_boot.set(true);
+                leptos::prelude::set_timeout(
+                    move || dismiss_boot_overlay(show_boot),
+                    std::time::Duration::from_millis(2600),
+                );
+            }
+        }
     });
 
     // URL is the source of truth for the active window (links, back button, SSR).
@@ -83,6 +124,18 @@ pub fn TmuxShell() -> impl IntoView {
 
     let _ = window_event_listener(ev::keydown, move |event: web_sys::KeyboardEvent| {
         let key = event.key();
+        if show_boot.get_untracked() {
+            if matches!(key.as_str(), "Escape" | "Enter") {
+                event.prevent_default();
+                dismiss_boot_overlay(show_boot);
+            }
+            return;
+        }
+        if matrix.get_untracked() && key == "Escape" {
+            event.prevent_default();
+            matrix.set(false);
+            return;
+        }
         let input = KeyInput {
             key: &key,
             ctrl: event.ctrl_key(),
@@ -119,6 +172,8 @@ pub fn TmuxShell() -> impl IntoView {
                 }}
             </main>
             <Overlays/>
+            <BootOverlay show=show_boot/>
+            <MatrixOverlay active=matrix/>
             <StatusBar/>
         </div>
     }
@@ -249,7 +304,16 @@ fn Overlays() -> impl IntoView {
     move || match mode.get() {
         InputMode::Normal => ().into_any(),
         InputMode::PrefixArmed => view! { <PrefixHints/> }.into_any(),
-        InputMode::Palette => view! { <PaletteDialog/> }.into_any(),
+        InputMode::Palette => view! {
+            <PaletteDialog
+                on_close=Callback::new(move |()| tmux.dispatch.run(Action::Cancel))
+                theme=tmux.theme
+                crt=tmux.crt
+                matrix=tmux.matrix
+                show_boot=tmux.show_boot
+            />
+        }
+        .into_any(),
         InputMode::Help => view! { <HelpDialog/> }.into_any(),
         InputMode::Detached => view! { <DetachedDialog/> }.into_any(),
     }
@@ -316,35 +380,6 @@ fn HelpDialog() -> impl IntoView {
                     "Tanpa prefix: "<kbd>":"</kbd>" command palette, "<kbd>"?"</kbd>
                     " bantuan ini, "<kbd>"Esc"</kbd>" tutup."
                 </p>
-                <button
-                    type="button"
-                    class="tmux-vkey"
-                    on:click=move |_| tmux.dispatch.run(Action::Cancel)
-                >
-                    "[ Esc ] tutup"
-                </button>
-            </div>
-        </div>
-    }
-}
-
-/// Placeholder until the real command palette lands in Phase 5.
-#[component]
-fn PaletteDialog() -> impl IntoView {
-    let tmux = expect_context::<Tmux>();
-
-    view! {
-        <div class="tmux-overlay">
-            <div
-                class="tmux-dialog"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="palette-title"
-            >
-                <h2 id="palette-title">"command palette"</h2>
-                <p class="tmux-prompt">":"</p>
-                // TODO(edit-me): copy sementara sampai palette jadi di Fase 5.
-                <p>"Command palette masih di-compile. Balik lagi nanti, atau tekan Esc buat kabur."</p>
                 <button
                     type="button"
                     class="tmux-vkey"

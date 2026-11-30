@@ -65,6 +65,20 @@ impl ThemeId {
     }
 }
 
+/// Parses `hytam_theme=<name>` from an HTTP `Cookie` header, defaulting to [`ThemeId::Hytam`].
+#[must_use]
+pub fn parse_theme_cookie(cookie_header: &str) -> ThemeId {
+    for part in cookie_header.split(';') {
+        let trimmed = part.trim();
+        if let Some(val) = trimmed.strip_prefix("hytam_theme=")
+            && let Some(theme) = ThemeId::from_name(val)
+        {
+            return theme;
+        }
+    }
+    ThemeId::default()
+}
+
 /// Top-level tmux windows mapped to real SSR routes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum WindowId {
@@ -269,5 +283,15 @@ mod tests {
         assert_eq!(format_iso_date(None), "-");
         assert_eq!(DataSourceStatus::Live.badge(), "live");
         assert_eq!(DataSourceStatus::LocalFallback.badge(), "offline-fallback");
+    }
+
+    #[test]
+    fn parses_theme_cookie() {
+        assert_eq!(
+            parse_theme_cookie("foo=bar; hytam_theme=gruvbox; other=1"),
+            ThemeId::Gruvbox
+        );
+        assert_eq!(parse_theme_cookie("hytam_theme=invalid"), ThemeId::Hytam);
+        assert_eq!(parse_theme_cookie(""), ThemeId::Hytam);
     }
 }
