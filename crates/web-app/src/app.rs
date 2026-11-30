@@ -96,7 +96,7 @@ fn HomePage() -> impl IntoView {
             <div class="home-copy">
                 <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
                 <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
-                <p class="home-motd">"Last login: Mon Dec 01 01:33:07 2026 on pts/0 from ngawi-hq (9 owners online)"</p>
+                <p class="home-motd">"Last login: Mon Dec 01 01:33:07 2026 on pts/0 from ngawi-hq (ssh-ed25519)"</p>
                 <h1 id="home-heading" class="tmux-tagline home-heading">"Rusdi On TOP!"</h1>
                 <p class="home-subtitle">"(typo? bukan, Rust-nya emang di-Rusdi-kan)"</p>
                 <p>
@@ -108,7 +108,7 @@ fn HomePage() -> impl IntoView {
                     <li>
                         <a href="/members" class="home-menu-item">
                             <span class="home-menu-key">"1:members"</span>
-                            <span class="home-menu-desc">"— 9 owner, 100% member Ngawi, 0% paham lifetime 'a"</span>
+                            <span class="home-menu-desc">"— 100% warga Ngawi, 0% paham lifetime 'a"</span>
                         </a>
                     </li>
                     <li>
@@ -158,7 +158,7 @@ fn HomePage() -> impl IntoView {
                             </dd>
                         </div>
                         <div><dt>"lang"</dt><dd>"Rust 2024"</dd></div>
-                        <div><dt>"owners"</dt><dd>"9 active (Ngawi)"</dd></div>
+                        <div><dt>"crew"</dt><dd>"9 aktif (Ngawi)"</dd></div>
                         <div><dt>"wm"</dt><dd>"tmux-rs"</dd></div>
                         <div class="home-status-wide">
                             <dt>"health"</dt>
