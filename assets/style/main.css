@@ -240,6 +240,8 @@ kbd {
   margin: 1rem 0;
   display: grid;
   gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .home-heading {
