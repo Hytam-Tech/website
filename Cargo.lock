@@ -3458,6 +3458,7 @@ dependencies = [
  "console_error_panic_hook",
  "domain",
  "http",
+ "js-sys",
  "leptos",
  "leptos_meta",
  "leptos_router",

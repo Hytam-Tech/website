@@ -43,6 +43,7 @@ thiserror = "2.0.21"
 anyhow = "1.0.105"
 
 wasm-bindgen = "0.2.130"
+js-sys = "0.3.107"
 web-sys = { version = "0.3.107", features = ["HtmlDocument", "HtmlInputElement", "MediaQueryList", "Storage"] }
 console_error_panic_hook = "0.1.7"
 

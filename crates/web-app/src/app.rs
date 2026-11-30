@@ -91,12 +91,27 @@ pub fn AppRoutes() -> impl IntoView {
 
 #[component]
 fn HomePage() -> impl IntoView {
+    let login_time = RwSignal::new("just now".to_string());
+    #[cfg(feature = "hydrate")]
+    Effect::new(move |_| {
+        let formatted: String = js_sys::Date::new_0().to_string().into();
+        let short = formatted.chars().take(24).collect::<String>();
+        if !short.is_empty() {
+            login_time.set(short);
+        }
+    });
+
     view! {
         <section class="home-grid" aria-labelledby="home-heading">
             <div class="home-copy">
                 <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
                 <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
-                <p class="home-motd">"Last login: Mon Dec 01 01:33:07 2026 on pts/0 from ngawi-hq (ssh-ed25519)"</p>
+                <p class="home-motd">
+                    {move || format!(
+                        "Last login: {} on pts/0 from ngawi-hq (ssh-ed25519)",
+                        login_time.get()
+                    )}
+                </p>
                 <h1 id="home-heading" class="tmux-tagline home-heading">"Rusdi On TOP!"</h1>
                 <p class="home-subtitle">"(typo? bukan, Rust-nya emang di-Rusdi-kan)"</p>
                 <p>
