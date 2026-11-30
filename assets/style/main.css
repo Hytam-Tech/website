@@ -681,51 +681,49 @@ kbd {
 .swatch--6 { background: var(--fg); }
 
 .home-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: stretch;
-  height: 100%;
+  position: relative;
+  min-height: 100%;
 }
 
 .home-copy {
-  align-self: start;
+  position: relative;
+  z-index: 1;
 }
 
 .home-art {
+  position: absolute;
+  inset: -1rem -1.25rem -1rem 0;
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
   overflow: hidden;
-  margin: -1rem -1.25rem -1rem 0;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .home-mascot-img {
   display: block;
-  height: 96%;
-  max-height: calc(100dvh - 4rem);
+  height: 95%;
   width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: right bottom;
+  max-width: none;
+  transform: translateX(10%);
   user-select: none;
   pointer-events: none;
 }
 
 @media (max-width: 960px) {
-  .home-grid {
-    grid-template-columns: 1fr;
-    height: auto;
-  }
-
   .home-art {
+    position: static;
+    inset: auto;
     margin: 1rem 0 0 0;
     justify-content: center;
   }
 
   .home-mascot-img {
     height: auto;
-    max-height: 55vh;
+    max-width: 100%;
+    max-height: 50vh;
+    transform: none;
   }
 
   .members-grid {
