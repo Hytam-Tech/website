@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hytam-website
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: HYTAM_HOST
+        value: 0.0.0.0
+      - key: HYTAM_BASE_URL
+        value: https://hytam-website.onrender.com # TODO(edit-me)
+      - key: GITHUB_TOKEN
+        sync: false

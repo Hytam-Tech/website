@@ -1,0 +1,21 @@
+app = "hytam-website" # TODO(edit-me)
+primary_region = "sin"
+
+[env]
+  HYTAM_HOST = "0.0.0.0"
+  HYTAM_PORT = "3000"
+  HYTAM_BASE_URL = "https://hytam.tech" # TODO(edit-me)
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/healthz"

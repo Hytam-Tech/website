@@ -9,7 +9,8 @@ clippy:
     cargo clippy --all-targets -- -D warnings
 
 test:
-    cargo test --workspace
+    cargo test --workspace --lib
+    cargo test -p web-server --test http_smoke -- --test-threads=1
 
 wasm-check:
     cargo check -p web-app --target wasm32-unknown-unknown --features hydrate --no-default-features

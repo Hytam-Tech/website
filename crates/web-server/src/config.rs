@@ -17,6 +17,7 @@ impl AppConfig {
     pub fn from_env() -> anyhow::Result<Self> {
         let host = env::var("HYTAM_HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
         let port: u16 = env::var("HYTAM_PORT")
+            .or_else(|_| env::var("PORT"))
             .unwrap_or_else(|_| "3000".to_string())
             .parse()?;
         let listen_addr: SocketAddr = format!("{host}:{port}").parse()?;

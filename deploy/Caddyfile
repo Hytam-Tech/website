@@ -1,0 +1,6 @@
+# TODO(edit-me): ganti hytam.tech dengan domain production yang sudah mengarah ke VPS.
+hytam.tech {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    reverse_proxy app:3000
+}
