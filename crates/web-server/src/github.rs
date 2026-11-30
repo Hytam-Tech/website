@@ -17,7 +17,7 @@ const RAW_CONTRIBUTING_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/CONTRIBUTING.md";
 const RAW_SECURITY_URL: &str =
     "https://raw.githubusercontent.com/Hytam-Tech/.github/main/SECURITY.md";
-const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/WkwkwkLand/12";
+const LIVE_MEME_API_URL: &str = "https://meme-api.com/gimme/WkwkwkLand/30";
 const CACHE_KEY: &str = "org_repos";
 const MEME_CACHE_KEY: &str = "live_memes";
 const PROFILE_TTL_SECS: u64 = 3600;
@@ -452,9 +452,15 @@ fn fallback_profile(handle: &str) -> GitHubUserProfile {
 }
 
 fn map_live_memes(items: Vec<MemeApiItem>) -> Vec<Meme> {
+    let mut seen = HashSet::new();
     items
         .into_iter()
-        .filter(|item| !item.nsfw && item.url.starts_with("https://i.redd.it/"))
+        .filter(|item| {
+            !item.nsfw
+                && item.url.starts_with("https://i.redd.it/")
+                && seen.insert(item.url.clone())
+        })
+        .take(16)
         .enumerate()
         .map(|(idx, item)| Meme {
             id: format!("live-{idx}"),
@@ -607,6 +613,12 @@ mod tests {
         let items = vec![
             MemeApiItem {
                 title: "Safe Indo meme".to_string(),
+                url: "https://i.redd.it/abc123.png".to_string(),
+                nsfw: false,
+                subreddit: "WkwkwkLand".to_string(),
+            },
+            MemeApiItem {
+                title: "Duplicate Indo meme".to_string(),
                 url: "https://i.redd.it/abc123.png".to_string(),
                 nsfw: false,
                 subreddit: "WkwkwkLand".to_string(),

@@ -1264,6 +1264,12 @@ kbd {
   border-left: 3px solid var(--border-active);
   display: flex;
   flex-direction: column;
+  gap: 0.55rem;
+  transition: border-color 120ms ease;
+}
+
+.meme-entry:hover {
+  border-color: var(--border-active);
 }
 
 .meme-meta {
@@ -1275,6 +1281,10 @@ kbd {
 
 .meme-title {
   color: var(--accent);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .meme-body {
@@ -1291,10 +1301,41 @@ kbd {
   overflow-x: hidden;
 }
 
-.meme-img {
-  margin-top: 0.6rem;
+.meme-img-btn {
+  margin-top: auto;
+  padding: 0;
   width: 100%;
-  max-height: 18rem;
+  display: block;
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+}
+
+.meme-img-btn:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.meme-img {
+  display: block;
+  width: 100%;
+  height: 16rem;
+  object-fit: contain;
+  background: var(--bg-pane);
+}
+
+.meme-lightbox {
+  width: min(56rem, 94vw);
+  max-width: none;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.meme-lightbox-img {
+  width: 100%;
+  max-height: 76vh;
   object-fit: contain;
   background: var(--bg-pane);
   border: 1px solid var(--border);

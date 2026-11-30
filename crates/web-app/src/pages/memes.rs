@@ -29,6 +29,7 @@ pub fn MemesPage() -> impl IntoView {
     let selected_cat = RwSignal::new(initial_cat);
     let random_pick = RwSignal::new(Option::<usize>::None);
     let refresh_nonce = RwSignal::new(0u32);
+    let zoomed = RwSignal::new(Option::<(String, String)>::None);
     let memes_res = Resource::new(move || refresh_nonce.get(), |n| get_memes(n > 0));
 
     view! {
@@ -150,26 +151,45 @@ pub fn MemesPage() -> impl IntoView {
                                     {filtered
                                         .into_iter()
                                         .map(|meme| {
+                                            let is_live = meme.category == "live-feed";
                                             let alt_text = meme.title.clone();
+                                            let zoom_title = meme.title.clone();
                                             view! {
                                                 <li class="meme-entry">
                                                     <div class="meme-meta">
                                                         <span class="boot-ok">"[INFO]"</span>
-                                                        <span class="member-chip">{meme.category}</span>
+                                                        {(!is_live).then(|| view! {
+                                                            <span class="member-chip">{meme.category}</span>
+                                                        })}
                                                         <strong class="meme-title">{meme.title}</strong>
                                                     </div>
-                                                    <p class="meme-body">{meme.body}</p>
+                                                    {(!is_live).then(|| view! {
+                                                        <p class="meme-body">{meme.body}</p>
+                                                    })}
                                                     {meme.ascii.map(|art| view! {
                                                         <pre class="meme-ascii">{art}</pre>
                                                     })}
-                                                    {meme.image_path.map(|src| view! {
-                                                        <img
-                                                            src=src
-                                                            alt=alt_text
-                                                            class="meme-img"
-                                                            loading="lazy"
-                                                            referrerpolicy="no-referrer"
-                                                        />
+                                                    {meme.image_path.map(|src| {
+                                                        let zoom_src = src.clone();
+                                                        let zoom_aria = format!("Perbesar meme: {zoom_title}");
+                                                        view! {
+                                                            <button
+                                                                type="button"
+                                                                class="meme-img-btn"
+                                                                aria-label=zoom_aria
+                                                                on:click=move |_| {
+                                                                    zoomed.set(Some((zoom_title.clone(), zoom_src.clone())));
+                                                                }
+                                                            >
+                                                                <img
+                                                                    src=src
+                                                                    alt=alt_text
+                                                                    class="meme-img"
+                                                                    loading="lazy"
+                                                                    referrerpolicy="no-referrer"
+                                                                />
+                                                            </button>
+                                                        }
                                                     })}
                                                 </li>
                                             }
@@ -182,6 +202,43 @@ pub fn MemesPage() -> impl IntoView {
                     })
                 }}
             </Suspense>
+
+            {move || {
+                zoomed.get().map(|(title, src)| {
+                    view! {
+                        <div
+                            class="tmux-overlay"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Pratinjau meme"
+                            on:click=move |_| zoomed.set(None)
+                        >
+                            <div
+                                class="tmux-help-box meme-lightbox"
+                                on:click=move |ev| ev.stop_propagation()
+                            >
+                                <div class="palette-head">
+                                    <strong class="meme-title">{title.clone()}</strong>
+                                    <button
+                                        type="button"
+                                        class="tmux-vkey"
+                                        aria-label="Tutup pratinjau meme"
+                                        on:click=move |_| zoomed.set(None)
+                                    >
+                                        "[ x ]"
+                                    </button>
+                                </div>
+                                <img
+                                    src=src
+                                    alt=title
+                                    class="meme-lightbox-img"
+                                    referrerpolicy="no-referrer"
+                                />
+                            </div>
+                        </div>
+                    }
+                })
+            }}
         </section>
     }
 }
