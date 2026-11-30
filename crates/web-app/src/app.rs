@@ -17,6 +17,8 @@ const HYTAM_ASCII: &str = r#"
 ╚═╝  ╚═╝   ╚═╝      ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝       ╚═╝   ╚══════╝ ╚═════╝╚═╝  ╚═╝
 "#;
 
+const MASCOT_ASCII: &str = include_str!("mascot.txt");
+
 /// Document shell rendered by Axum SSR for every page request.
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
@@ -72,25 +74,30 @@ pub fn AppRoutes() -> impl IntoView {
 #[component]
 fn HomePage() -> impl IntoView {
     view! {
-        <section aria-labelledby="home-heading">
-            <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
-            <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
-            <h1 id="home-heading" class="tmux-tagline">"Rust On TOP! — Hytam Tech"</h1>
-            <p>
-                "Selamat datang di sesi tmux markas Hytam Tech. Pilih window lewat tab di bawah atau klik link langsung:"
-            </p>
-            <ul class="tmux-nav-list">
-                <li><a href="/members">"1:members — Lihat 9 owner ala htop"</a></li>
-                <li><a href="/repos">"2:repos — Repo publik GitHub Hytam-Tech"</a></li>
-                <li><a href="/about">"3:about — Kenapa Rust & cat README.md"</a></li>
-                <li><a href="/memes">"4:memes — tail -f /var/log/meme.log"</a></li>
-                <li><a href="/contribute">"5:contribute — CONTRIBUTING.md & SECURITY.md"</a></li>
-            </ul>
-            // TODO(edit-me): copy petunjuk keybinding.
-            <p class="tmux-muted">
-                "Tips: tekan "<kbd>"Ctrl+B"</kbd>" lalu "<kbd>"?"</kbd>" buat daftar keybinding, atau "
-                <kbd>":"</kbd>" buat command palette."
-            </p>
+        <section class="home-grid" aria-labelledby="home-heading">
+            <div class="home-copy">
+                <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
+                <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
+                <h1 id="home-heading" class="tmux-tagline">"Rust On TOP! — Hytam Tech"</h1>
+                <p>
+                    "Selamat datang di sesi tmux markas Hytam Tech. Pilih window lewat tab di bawah atau klik link langsung:"
+                </p>
+                <ul class="tmux-nav-list">
+                    <li><a href="/members">"1:members — Lihat 9 owner ala htop"</a></li>
+                    <li><a href="/repos">"2:repos — Repo publik GitHub Hytam-Tech"</a></li>
+                    <li><a href="/about">"3:about — Kenapa Rust & cat README.md"</a></li>
+                    <li><a href="/memes">"4:memes — tail -f /var/log/meme.log"</a></li>
+                    <li><a href="/contribute">"5:contribute — CONTRIBUTING.md & SECURITY.md"</a></li>
+                </ul>
+                // TODO(edit-me): copy petunjuk keybinding.
+                <p class="tmux-muted">
+                    "Tips: tekan "<kbd>"Ctrl+B"</kbd>" lalu "<kbd>"?"</kbd>" buat daftar keybinding, atau "
+                    <kbd>":"</kbd>" buat command palette."
+                </p>
+            </div>
+            <div class="home-art" aria-hidden="true">
+                <pre class="home-mascot">{MASCOT_ASCII}</pre>
+            </div>
         </section>
     }
 }

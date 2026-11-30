@@ -680,7 +680,35 @@ kbd {
 .swatch--5 { background: var(--accent); }
 .swatch--6 { background: var(--fg); }
 
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: center;
+  min-height: 100%;
+}
+
+.home-mascot {
+  margin: 0;
+  background: transparent;
+  color: var(--fg);
+  font-size: clamp(5px, 0.62vw, 9px);
+  line-height: 1.05;
+  white-space: pre;
+  user-select: none;
+  overflow: hidden;
+}
+
 @media (max-width: 960px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-mascot {
+    font-size: clamp(4px, 1.05vw, 7px);
+    overflow-x: auto;
+  }
+
   .members-grid {
     grid-template-columns: 1fr;
   }
