@@ -24,6 +24,8 @@ async fn main() -> anyhow::Result<()> {
         cfg.repo_cache_ttl_secs,
         bundle.fallback_repos.clone(),
         allowed_handles,
+        bundle.contributing_html.clone(),
+        bundle.security_html.clone(),
     ));
 
     let leptos_options = match get_configuration(None) {

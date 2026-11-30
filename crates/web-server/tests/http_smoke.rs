@@ -20,6 +20,8 @@ fn test_app() -> axum::Router {
     let repos = Arc::new(RepoService::offline_only(
         bundle.fallback_repos.clone(),
         allowed_handles,
+        bundle.contributing_html.clone(),
+        bundle.security_html.clone(),
     ));
     let leptos_options = LeptosOptions::builder()
         .output_name("hytam-website")
@@ -140,7 +142,7 @@ async fn members_page_lists_all_nine_owners_and_supports_filter_and_detail() {
 
     let (filter_status, _, filter_body) = get_text(test_app(), "/members?q=aw4e").await;
     assert_eq!(filter_status, StatusCode::OK);
-    assert!(filter_body.contains("Tasks: 9 owners (1 shown)"));
+    assert!(filter_body.contains("Tasks: 9 owners, 9 running (1 shown)"));
     let tbody_start = filter_body.find("<tbody>").expect("htop tbody rendered");
     let tbody_end = filter_body[tbody_start..]
         .find("</tbody>")
@@ -196,4 +198,41 @@ async fn ssr_csp_header_matches_leptos_script_nonce() {
         "CSP {csp} missing 'nonce-{nonce}'"
     );
     assert!(!csp.contains("'unsafe-inline'"));
+}
+
+#[tokio::test]
+async fn phase6_about_memes_contribute_and_security_render() {
+    let (about_st, _, about_body) = get_text(test_app(), "/about").await;
+    assert_eq!(about_st, StatusCode::OK);
+    assert!(about_body.contains("cat README.md"));
+    assert!(about_body.contains("Hytam Tech"));
+
+    let (memes_st, _, memes_body) = get_text(test_app(), "/memes").await;
+    assert_eq!(memes_st, StatusCode::OK);
+    assert!(memes_body.contains("tail -f /var/log/meme.log"));
+    assert!(memes_body.contains("WHEN YAH JAGO NGODING"));
+
+    let (cat_st, _, cat_body) = get_text(test_app(), "/memes?cat=borrow-checker").await;
+    assert_eq!(cat_st, StatusCode::OK);
+    let feed_start = cat_body
+        .find("<ul class=\"meme-feed\"")
+        .expect("meme feed rendered");
+    let feed_end = cat_body[feed_start..]
+        .find("</ul>")
+        .expect("meme feed closed");
+    let feed = &cat_body[feed_start..feed_start + feed_end];
+    assert!(feed.contains("Nego Sama Borrow Checker"));
+    assert!(!feed.contains("Mode Hemat Energi"));
+
+    let (contrib_st, _, contrib_body) = get_text(test_app(), "/contribute").await;
+    assert_eq!(contrib_st, StatusCode::OK);
+    assert!(contrib_body.contains("Contributing"));
+    assert!(contrib_body.contains("offline-fallback"));
+    assert!(contrib_body.contains("issues/new"));
+
+    let (sec_st, _, sec_body) = get_text(test_app(), "/security").await;
+    assert_eq!(sec_st, StatusCode::OK);
+    assert!(sec_body.contains("Security Policy"));
+    assert!(sec_body.contains("offline-fallback"));
+    assert!(sec_body.contains("advisories/new"));
 }

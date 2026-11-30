@@ -19,7 +19,7 @@ use tower_http::{
 };
 use web_app::{
     App,
-    pages::{members::UserProfileFetcher, repos::ReposFetcher},
+    pages::{contribute::DocFetcher, members::UserProfileFetcher, repos::ReposFetcher},
 };
 
 use crate::{
@@ -66,6 +66,8 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
     let routes = generate_route_list(App);
     let leptos_options = state.leptos_options.clone();
     let members = Arc::new(state.content.members.clone());
+    let memes = Arc::new(state.content.memes.clone());
+    let about_html = Arc::new(state.content.about_html.clone());
     let repo_svc = state.repos.clone();
     let repos_fetcher: ReposFetcher = Arc::new({
         let svc = repo_svc.clone();
@@ -74,15 +76,25 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
             Box::pin(async move { svc.get_repos().await })
         }
     });
-    let profile_fetcher: UserProfileFetcher = Arc::new(move |handle| {
+    let profile_fetcher: UserProfileFetcher = Arc::new({
         let svc = repo_svc.clone();
-        Box::pin(async move { svc.get_user_profile(&handle).await })
+        move |handle| {
+            let svc = svc.clone();
+            Box::pin(async move { svc.get_user_profile(&handle).await })
+        }
+    });
+    let doc_fetcher: DocFetcher = Arc::new(move |kind| {
+        let svc = repo_svc.clone();
+        Box::pin(async move { svc.get_doc(kind).await })
     });
 
     let provide_ctx = move || {
         provide_context(members.clone());
+        provide_context(memes.clone());
+        provide_context(about_html.clone());
         provide_context(repos_fetcher.clone());
         provide_context(profile_fetcher.clone());
+        provide_context(doc_fetcher.clone());
     };
 
     Router::new()

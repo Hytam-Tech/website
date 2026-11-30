@@ -1,4 +1,4 @@
-use domain::ThemeId;
+use domain::{DocKind, ThemeId};
 use leptos::prelude::*;
 use leptos_meta::{Meta, MetaTags, Stylesheet, Title, provide_meta_context};
 use leptos_router::{
@@ -7,7 +7,10 @@ use leptos_router::{
 };
 
 use crate::{
-    pages::{members::MembersPage, repos::ReposPage},
+    pages::{
+        about::AboutPage, contribute::ContributePage, members::MembersPage, memes::MemesPage,
+        repos::ReposPage,
+    },
     tmux_ui::TmuxShell,
 };
 
@@ -81,10 +84,10 @@ pub fn AppRoutes() -> impl IntoView {
             <Route path=StaticSegment("members") view=MembersPage/>
             <Route path=(StaticSegment("members"), ParamSegment("github")) view=MembersPage/>
             <Route path=StaticSegment("repos") view=ReposPage/>
-            <Route path=StaticSegment("about") view=|| view! { <PlaceholderWindow title="3:about" path="/about"/> }/>
-            <Route path=StaticSegment("memes") view=|| view! { <PlaceholderWindow title="4:memes" path="/memes"/> }/>
-            <Route path=StaticSegment("contribute") view=|| view! { <PlaceholderWindow title="5:contribute" path="/contribute"/> }/>
-            <Route path=StaticSegment("security") view=|| view! { <PlaceholderWindow title="5:security" path="/security"/> }/>
+            <Route path=StaticSegment("about") view=AboutPage/>
+            <Route path=StaticSegment("memes") view=MemesPage/>
+            <Route path=StaticSegment("contribute") view=|| view! { <ContributePage doc=DocKind::Contributing/> }/>
+            <Route path=StaticSegment("security") view=|| view! { <ContributePage doc=DocKind::Security/> }/>
         </Routes>
     }
 }
@@ -199,19 +202,6 @@ fn HomePage() -> impl IntoView {
                     decoding="async"
                 />
             </div>
-        </section>
-    }
-}
-
-#[component]
-fn PlaceholderWindow(title: &'static str, path: &'static str) -> impl IntoView {
-    view! {
-        <section>
-            <Title text=format!("{title} — Hytam Tech")/>
-            <p class="tmux-prompt">{format!("guest@hytam:~$ open {path}")}</p>
-            <h1>{title}</h1>
-            <p>"Window ini sudah terhubung ke SSR route nyata dan akan diisi penuh di fase berikutnya."</p>
-            <p><a href="/">"<- Kembali ke 0:home"</a></p>
         </section>
     }
 }

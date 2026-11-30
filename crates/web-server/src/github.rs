@@ -1,6 +1,7 @@
 use std::{collections::HashSet, sync::Arc, time::Duration};
 
-use domain::{DataSourceStatus, GitHubUserProfile, Repo, ReposPayload};
+use content::render_markdown_safe;
+use domain::{DataSourceStatus, DocKind, DocPayload, GitHubUserProfile, Repo, ReposPayload};
 use jiff::Timestamp;
 use moka::future::Cache;
 use reqwest::header::{ACCEPT, HeaderMap, USER_AGENT};
@@ -9,8 +10,13 @@ use tokio::sync::RwLock;
 
 // Allowlisted GitHub endpoints (anti-SSRF: never accept arbitrary URLs or unvalidated handles).
 const ORG_REPOS_URL: &str = "https://api.github.com/orgs/Hytam-Tech/repos?sort=updated&per_page=50";
+const RAW_CONTRIBUTING_URL: &str =
+    "https://raw.githubusercontent.com/Hytam-Tech/.github/main/CONTRIBUTING.md";
+const RAW_SECURITY_URL: &str =
+    "https://raw.githubusercontent.com/Hytam-Tech/.github/main/SECURITY.md";
 const CACHE_KEY: &str = "org_repos";
 const PROFILE_TTL_SECS: u64 = 3600;
+const DOC_TTL_SECS: u64 = 3600;
 
 #[derive(Debug, Deserialize)]
 struct GitHubUserApi {
@@ -38,9 +44,12 @@ pub struct RepoService {
     token: Option<String>,
     cache: Cache<&'static str, Vec<Repo>>,
     profile_cache: Cache<String, GitHubUserProfile>,
+    doc_cache: Cache<DocKind, String>,
     stale: Arc<RwLock<Option<Vec<Repo>>>>,
     rate_limited_until: Arc<RwLock<Option<Timestamp>>>,
     fallback: Arc<Vec<Repo>>,
+    fallback_contributing_html: Arc<String>,
+    fallback_security_html: Arc<String>,
     allowed_handles: Arc<HashSet<String>>,
     live_enabled: bool,
 }
@@ -53,6 +62,8 @@ impl RepoService {
         ttl_secs: u64,
         fallback: Vec<Repo>,
         allowed_handles: Vec<String>,
+        fallback_contributing_html: String,
+        fallback_security_html: String,
     ) -> Self {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(5))
@@ -72,9 +83,15 @@ impl RepoService {
                 .time_to_live(Duration::from_secs(PROFILE_TTL_SECS))
                 .max_capacity(32)
                 .build(),
+            doc_cache: Cache::builder()
+                .time_to_live(Duration::from_secs(DOC_TTL_SECS))
+                .max_capacity(4)
+                .build(),
             stale: Arc::new(RwLock::new(None)),
             rate_limited_until: Arc::new(RwLock::new(None)),
             fallback: Arc::new(fallback),
+            fallback_contributing_html: Arc::new(fallback_contributing_html),
+            fallback_security_html: Arc::new(fallback_security_html),
             allowed_handles: Arc::new(
                 allowed_handles
                     .into_iter()
@@ -87,15 +104,23 @@ impl RepoService {
 
     /// Deterministic offline service for tests; never performs network calls.
     #[must_use]
-    pub fn offline_only(fallback: Vec<Repo>, allowed_handles: Vec<String>) -> Self {
+    pub fn offline_only(
+        fallback: Vec<Repo>,
+        allowed_handles: Vec<String>,
+        fallback_contributing_html: String,
+        fallback_security_html: String,
+    ) -> Self {
         Self {
             client: reqwest::Client::new(),
             token: None,
             cache: Cache::builder().max_capacity(4).build(),
             profile_cache: Cache::builder().max_capacity(32).build(),
+            doc_cache: Cache::builder().max_capacity(4).build(),
             stale: Arc::new(RwLock::new(None)),
             rate_limited_until: Arc::new(RwLock::new(None)),
             fallback: Arc::new(fallback),
+            fallback_contributing_html: Arc::new(fallback_contributing_html),
+            fallback_security_html: Arc::new(fallback_security_html),
             allowed_handles: Arc::new(
                 allowed_handles
                     .into_iter()
@@ -173,6 +198,70 @@ impl RepoService {
         };
         self.profile_cache.insert(key, profile.clone()).await;
         Some(profile)
+    }
+
+    /// Fetches and sanitizes `CONTRIBUTING.md` or `SECURITY.md` from `Hytam-Tech/.github`.
+    pub async fn get_doc(&self, kind: DocKind) -> DocPayload {
+        if let Some(html) = self.doc_cache.get(&kind).await {
+            return DocPayload {
+                html,
+                source: DataSourceStatus::Cached,
+            };
+        }
+
+        let fallback_html = match kind {
+            DocKind::Contributing => &self.fallback_contributing_html,
+            DocKind::Security => &self.fallback_security_html,
+        };
+
+        if !self.live_enabled || self.is_rate_limited().await {
+            return DocPayload {
+                html: (**fallback_html).clone(),
+                source: DataSourceStatus::LocalFallback,
+            };
+        }
+
+        let url = match kind {
+            DocKind::Contributing => RAW_CONTRIBUTING_URL,
+            DocKind::Security => RAW_SECURITY_URL,
+        };
+
+        match self.fetch_text(url).await {
+            Some(raw_md) => {
+                let sanitized = render_markdown_safe(&raw_md);
+                self.doc_cache.insert(kind, sanitized.clone()).await;
+                DocPayload {
+                    html: sanitized,
+                    source: DataSourceStatus::Live,
+                }
+            }
+            None => DocPayload {
+                html: (**fallback_html).clone(),
+                source: DataSourceStatus::LocalFallback,
+            },
+        }
+    }
+
+    async fn fetch_text(&self, url: &str) -> Option<String> {
+        let mut req = self
+            .client
+            .get(url)
+            .header(USER_AGENT, "hytam-tech-website/0.1");
+        if let Some(token) = &self.token {
+            req = req.bearer_auth(token);
+        }
+        let resp = match req.send().await {
+            Ok(r) if r.status().is_success() => r,
+            Ok(r) => {
+                tracing::warn!(status = %r.status(), %url, "raw doc fetch returned non-success");
+                return None;
+            }
+            Err(err) => {
+                tracing::warn!(error = %err, %url, "raw doc fetch failed; using fallback");
+                return None;
+            }
+        };
+        resp.text().await.ok()
     }
 
     /// Reports whether fresh repository data is currently cached.
@@ -298,9 +387,18 @@ mod tests {
         vec!["luciaans".to_string(), "aw4e".to_string()]
     }
 
+    fn offline_svc() -> RepoService {
+        RepoService::offline_only(
+            sample_fallback(),
+            sample_handles(),
+            "<h1>Contributing</h1>".to_string(),
+            "<h1>Security Policy</h1>".to_string(),
+        )
+    }
+
     #[tokio::test]
     async fn offline_only_returns_local_fallback() {
-        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
+        let svc = offline_svc();
         let payload = svc.get_repos().await;
         assert_eq!(payload.source, DataSourceStatus::LocalFallback);
         assert_eq!(payload.repos.len(), 1);
@@ -309,7 +407,7 @@ mod tests {
 
     #[tokio::test]
     async fn cache_hit_returns_cached_status() {
-        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
+        let svc = offline_svc();
         svc.cache.insert(CACHE_KEY, sample_fallback()).await;
         assert!(svc.is_cached().await);
         let payload = svc.get_repos().await;
@@ -318,7 +416,7 @@ mod tests {
 
     #[tokio::test]
     async fn rate_limited_returns_stale_when_available() {
-        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
+        let svc = offline_svc();
         let stale_repo = Repo {
             name: ".github".to_string(),
             description: None,
@@ -338,7 +436,7 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_unknown_handle_anti_ssrf() {
-        let svc = RepoService::offline_only(sample_fallback(), sample_handles());
+        let svc = offline_svc();
         assert!(svc.get_user_profile("../evil").await.is_none());
         assert!(svc.get_user_profile("not-an-owner").await.is_none());
 
@@ -348,6 +446,18 @@ mod tests {
             .expect("allowlisted handle returns fallback");
         assert_eq!(allowed.source, DataSourceStatus::LocalFallback);
         assert_eq!(allowed.login, "LUCIAANS");
+    }
+
+    #[tokio::test]
+    async fn offline_doc_returns_local_fallback() {
+        let svc = offline_svc();
+        let contrib = svc.get_doc(DocKind::Contributing).await;
+        assert_eq!(contrib.source, DataSourceStatus::LocalFallback);
+        assert!(contrib.html.contains("Contributing"));
+
+        let sec = svc.get_doc(DocKind::Security).await;
+        assert_eq!(sec.source, DataSourceStatus::LocalFallback);
+        assert!(sec.html.contains("Security Policy"));
     }
 
     #[test]

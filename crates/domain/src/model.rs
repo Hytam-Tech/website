@@ -263,6 +263,20 @@ pub struct GitHubUserProfile {
     pub source: DataSourceStatus,
 }
 
+/// Community markdown document fetched from `Hytam-Tech/.github` or local fallback.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum DocKind {
+    Contributing,
+    Security,
+}
+
+/// Sanitized HTML document paired with its cache/fallback status.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DocPayload {
+    pub html: String,
+    pub source: DataSourceStatus,
+}
+
 /// Extracts `YYYY-MM-DD` from an ISO-8601 timestamp string, returning `"-"` if unavailable.
 #[must_use]
 pub fn format_iso_date(iso: Option<&str>) -> &str {
