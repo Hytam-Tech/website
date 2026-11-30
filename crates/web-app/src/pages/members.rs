@@ -246,6 +246,13 @@ pub fn MembersPage() -> impl IntoView {
                                             }
                                             .into_any()
                                         }}
+                                        <div class="htop-footer" aria-hidden="true">
+                                            <span><kbd>"Enter"</kbd>" Profile"</span>
+                                            <span><kbd>"grep"</kbd>" Filter"</span>
+                                            <span><kbd>"sort"</kbd>" Order"</span>
+                                            <span><kbd>":"</kbd>" Palette"</span>
+                                            <span><kbd>"Ctrl+B ?"</kbd>" Keys"</span>
+                                        </div>
                                     </div>
 
                                     <aside class="member-detail" aria-label="Detail profil member">
@@ -571,20 +578,20 @@ fn MemberNeofetch(
 
 #[component]
 fn MemberLinksList(links: domain::MemberLinks) -> impl IntoView {
-    view! {
-        <ul class="member-links">
-            <li>
-                <a href=links.github target="_blank" rel="noopener noreferrer">"GitHub ↗"</a>
-            </li>
-            {links.website.map(|url| view! {
-                <li><a href=url target="_blank" rel="noopener noreferrer">"Website ↗"</a></li>
-            })}
-            {links.x.map(|url| view! {
-                <li><a href=url target="_blank" rel="noopener noreferrer">"X ↗"</a></li>
-            })}
-            {links.linkedin.map(|url| view! {
-                <li><a href=url target="_blank" rel="noopener noreferrer">"LinkedIn ↗"</a></li>
-            })}
-        </ul>
-    }
+    let has_extra = links.website.is_some() || links.x.is_some() || links.linkedin.is_some();
+    has_extra.then(|| {
+        view! {
+            <ul class="member-links">
+                {links.website.map(|url| view! {
+                    <li><a href=url target="_blank" rel="noopener noreferrer">"Website ↗"</a></li>
+                })}
+                {links.x.map(|url| view! {
+                    <li><a href=url target="_blank" rel="noopener noreferrer">"X ↗"</a></li>
+                })}
+                {links.linkedin.map(|url| view! {
+                    <li><a href=url target="_blank" rel="noopener noreferrer">"LinkedIn ↗"</a></li>
+                })}
+            </ul>
+        }
+    })
 }
