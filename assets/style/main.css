@@ -242,6 +242,10 @@ kbd {
   gap: 0.4rem;
 }
 
+.tmux-nav-list a {
+  white-space: pre-wrap;
+}
+
 .tmux-status-bar {
   display: flex;
   align-items: center;

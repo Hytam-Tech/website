@@ -96,21 +96,25 @@ fn HomePage() -> impl IntoView {
             <div class="home-copy">
                 <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
                 <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
-                <h1 id="home-heading" class="tmux-tagline">"Rust On TOP! — Hytam Tech"</h1>
+                <h1 id="home-heading" class="tmux-tagline">"Rusdi On TOP! — Hytam Tech"</h1>
+                <p class="tmux-muted">"(typo? bukan, Rust-nya emang di-Rusdi-kan)"</p>
                 <p>
-                    "Selamat datang di sesi tmux markas Hytam Tech. Pilih window lewat tab di bawah atau klik link langsung:"
+                    "Selamat datang di markas, Mas. Jangan kaget, di sini semua serba Ngawi."
+                    <br/>
+                    "Borrow checker-nya galak, tapi Mas Rusdi lebih galak."
                 </p>
                 <ul class="tmux-nav-list">
-                    <li><a href="/members">"1:members — Lihat 9 owner ala htop"</a></li>
-                    <li><a href="/repos">"2:repos — Repo publik GitHub Hytam-Tech"</a></li>
-                    <li><a href="/about">"3:about — Kenapa Rust & cat README.md"</a></li>
-                    <li><a href="/memes">"4:memes — tail -f /var/log/meme.log"</a></li>
-                    <li><a href="/contribute">"5:contribute — CONTRIBUTING.md & SECURITY.md"</a></li>
+                    <li><a href="/members">"1:members    — 9 owner, 100% member Ngawi, 0% paham lifetime 'a"</a></li>
+                    <li><a href="/repos">"2:repos      — Repo publik. Cargo build-nya lama, Mas Amba sampai ketiduran"</a></li>
+                    <li><a href="/about">"3:about      — Kenapa Rust? Karena Rusdi. Titik."</a></li>
+                    <li><a href="/memes">"4:memes      — tail -f /var/log/meme.log (kualitas jomok, sertifikasi Sungut Lele)"</a></li>
+                    <li><a href="/contribute">"5:contribute — Bikin PR, Mas. Kalau error, bilang aja \"Ambasing\", lalu cargo clean"</a></li>
                 </ul>
-                // TODO(edit-me): copy petunjuk keybinding.
                 <p class="tmux-muted">
-                    "Tips: tekan "<kbd>"Ctrl+B"</kbd>" lalu "<kbd>"?"</kbd>" buat daftar keybinding, atau "
+                    "Tips: "<kbd>"Ctrl+B"</kbd>" lalu "<kbd>"?"</kbd>" buat keybinding, "
                     <kbd>":"</kbd>" buat command palette."
+                    <br/>
+                    "Kalau panik, "<kbd>":q!"</kbd>" lalu pura-pura gak kenal sama kodenya."
                 </p>
             </div>
             <div class="home-art" aria-hidden="true">
