@@ -239,11 +239,62 @@ kbd {
   padding: 0;
   margin: 1rem 0;
   display: grid;
-  gap: 0.4rem;
+  gap: 0.25rem;
 }
 
-.tmux-nav-list a {
-  white-space: pre-wrap;
+.home-heading {
+  margin: 0 0 0.15rem 0;
+}
+
+.home-subtitle {
+  margin: 0 0 0.9rem 0;
+  color: var(--fg-muted);
+}
+
+.home-motd {
+  margin: 0 0 0.75rem 0;
+  color: var(--fg-muted);
+  font-size: 0.84rem;
+}
+
+.home-menu-item {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+}
+
+.home-menu-item:hover,
+.home-menu-item:focus-visible {
+  background: var(--bg-elevated);
+  border-left-color: var(--accent-2);
+}
+
+.home-menu-key {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.home-menu-desc {
+  color: var(--fg-muted);
+}
+
+.home-menu-item:hover .home-menu-desc,
+.home-menu-item:focus-visible .home-menu-desc {
+  color: var(--fg);
+}
+
+.home-prompt-btn {
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--accent-2);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .tmux-status-bar {

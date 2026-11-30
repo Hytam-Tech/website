@@ -96,19 +96,45 @@ fn HomePage() -> impl IntoView {
             <div class="home-copy">
                 <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
                 <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
-                <h1 id="home-heading" class="tmux-tagline">"Rusdi On TOP!"</h1>
-                <p class="tmux-muted">"(typo? bukan, Rust-nya emang di-Rusdi-kan)"</p>
+                <p class="home-motd">"Last login: Mon Dec 01 01:33:07 2026 on pts/0 from ngawi-hq (9 owners online)"</p>
+                <h1 id="home-heading" class="tmux-tagline home-heading">"Rusdi On TOP!"</h1>
+                <p class="home-subtitle">"(typo? bukan, Rust-nya emang di-Rusdi-kan)"</p>
                 <p>
                     "Selamat datang di markas, Mas. Jangan kaget, di sini semua serba Ngawi."
                     <br/>
                     "Borrow checker-nya galak, tapi Mas Rusdi lebih galak."
                 </p>
                 <ul class="tmux-nav-list">
-                    <li><a href="/members">"1:members    — 9 owner, 100% member Ngawi, 0% paham lifetime 'a"</a></li>
-                    <li><a href="/repos">"2:repos      — Repo publik. Cargo build-nya lama, Mas Amba sampai ketiduran"</a></li>
-                    <li><a href="/about">"3:about      — Kenapa Rust? Karena Rusdi. Titik."</a></li>
-                    <li><a href="/memes">"4:memes      — tail -f /var/log/meme.log (kualitas jomok, sertifikasi Sungut Lele)"</a></li>
-                    <li><a href="/contribute">"5:contribute — Bikin PR, Mas. Kalau error, bilang aja \"Ambasing\", lalu cargo clean"</a></li>
+                    <li>
+                        <a href="/members" class="home-menu-item">
+                            <span class="home-menu-key">"1:members"</span>
+                            <span class="home-menu-desc">"— 9 owner, 100% member Ngawi, 0% paham lifetime 'a"</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/repos" class="home-menu-item">
+                            <span class="home-menu-key">"2:repos"</span>
+                            <span class="home-menu-desc">"— Repo publik. Cargo build-nya lama, Mas Amba sampai ketiduran"</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/about" class="home-menu-item">
+                            <span class="home-menu-key">"3:about"</span>
+                            <span class="home-menu-desc">"— Kenapa Rust? Karena Rusdi. Titik."</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/memes" class="home-menu-item">
+                            <span class="home-menu-key">"4:memes"</span>
+                            <span class="home-menu-desc">"— tail -f /var/log/meme.log (kualitas jomok, sertifikasi Sungut Lele)"</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/contribute" class="home-menu-item">
+                            <span class="home-menu-key">"5:contribute"</span>
+                            <span class="home-menu-desc">"— Bikin PR, Mas. Kalau error, bilang aja \"Ambasing\", lalu cargo clean"</span>
+                        </a>
+                    </li>
                 </ul>
                 <p class="tmux-muted">
                     "Tips: "<kbd>"Ctrl+B"</kbd>" lalu "<kbd>"?"</kbd>" buat keybinding, "
@@ -116,6 +142,15 @@ fn HomePage() -> impl IntoView {
                     <br/>
                     "Kalau panik, "<kbd>":q!"</kbd>" lalu pura-pura gak kenal sama kodenya."
                 </p>
+                <button
+                    type="button"
+                    class="home-prompt-btn"
+                    aria-label="Buka command palette"
+                    on:click=move |_| crate::tmux_ui::open_palette()
+                >
+                    "guest@hytam:~$ "
+                    <span class="tmux-cursor" aria-hidden="true">"▮"</span>
+                </button>
             </div>
             <div class="home-art" aria-hidden="true">
                 <img

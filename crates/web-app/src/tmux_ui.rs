@@ -45,6 +45,13 @@ struct Tmux {
     show_boot: RwSignal<bool>,
 }
 
+/// Opens the `:` command palette from any child component inside [`TmuxShell`].
+pub fn open_palette() {
+    if let Some(tmux) = use_context::<Tmux>() {
+        tmux.dispatch.run(Action::OpenPalette);
+    }
+}
+
 /// True when the key event comes from a form field the user is typing into.
 fn in_text_field(event: &web_sys::KeyboardEvent) -> bool {
     event
