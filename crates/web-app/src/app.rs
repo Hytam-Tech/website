@@ -96,7 +96,7 @@ fn HomePage() -> impl IntoView {
             <div class="home-copy">
                 <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
                 <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
-                <h1 id="home-heading" class="tmux-tagline">"Rusdi On TOP! — Hytam Tech"</h1>
+                <h1 id="home-heading" class="tmux-tagline">"Rusdi On TOP!"</h1>
                 <p class="tmux-muted">"(typo? bukan, Rust-nya emang di-Rusdi-kan)"</p>
                 <p>
                     "Selamat datang di markas, Mas. Jangan kaget, di sini semua serba Ngawi."
