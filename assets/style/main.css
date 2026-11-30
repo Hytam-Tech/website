@@ -2,21 +2,21 @@
 
 :root,
 .theme-hytam {
-  --bg: #050507;
-  --bg-pane: #0a0a0d;
-  --bg-elevated: #141419;
-  --fg: #e8e8ed;
-  --fg-muted: #8b8b98;
-  --accent: #38bdf8;
-  --accent-2: #4ade80;
-  --warn: #fbbf24;
-  --danger: #f87171;
-  --border: #26262f;
-  --border-active: #4ade80;
-  --status-bg: #0f0f14;
-  --status-fg: #e8e8ed;
-  --session-bg: #4ade80;
-  --session-fg: #050507;
+  --bg: #000000;
+  --bg-pane: #080808;
+  --bg-elevated: #141416;
+  --fg: #f4f4f5;
+  --fg-muted: #9a9aa2;
+  --accent: #ffffff;
+  --accent-2: #ef4444;
+  --warn: #d4d4d8;
+  --danger: #ff4d4d;
+  --border: #242428;
+  --border-active: #ef4444;
+  --status-bg: #0c0c0e;
+  --status-fg: #e4e4e7;
+  --session-bg: #ef4444;
+  --session-fg: #050505;
 }
 
 .theme-tokyo-night {
@@ -130,7 +130,13 @@ body {
 a {
   color: var(--accent);
   text-decoration: underline;
+  text-decoration-color: var(--border);
   text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent-2);
+  text-decoration-color: var(--accent-2);
 }
 
 a:focus-visible,
