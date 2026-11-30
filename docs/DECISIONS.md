@@ -99,3 +99,11 @@ Catatan singkat keputusan arsitektur (format ADR) untuk proyek website **Hytam T
   6. **Tombol `Shift`/`Control`/`Alt`/`Meta` diabaikan saat prefix aktif**, kalau tidak `Ctrl+B %` akan batal begitu `Shift` ditekan.
   7. **Hint prefix berupa tombol klik** agar split/zoom/detach bisa dipakai di layar sentuh tanpa keyboard.
 - **Konsekuensi:** Layout pane hanya hidup di memori client dan reset saat reload. Mengubah layout me-remount halaman di pane utama (state lokal halaman, misalnya filter Fase 3, ikut hilang).
+
+---
+
+## ADR-012: Tema Default Hitam Pekat (`hytam`)
+- **Status:** Accepted
+- **Konteks:** User meminta tampilan default yang hitam pekat (`dark hitam`), sementara PRD sebelumnya menetapkan `tokyo-night` sebagai default.
+- **Keputusan:** Tambah varian `ThemeId::Hytam` (`theme-hytam`, `#050507` / `#0a0a0d`) sebagai default baru, dan tetap pertahankan ke-5 tema klasik (`tokyo-night`, `gruvbox`, `catppuccin`, `dracula`, `solarized`) untuk theme switcher di Fase 5.
+- **Konsekuensi:** Kontras tetap memenuhi WCAG AA; `ThemeId::ALL` kini berisi 6 tema.

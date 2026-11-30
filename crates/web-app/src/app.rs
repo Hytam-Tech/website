@@ -2,11 +2,11 @@ use domain::ThemeId;
 use leptos::prelude::*;
 use leptos_meta::{Meta, MetaTags, Stylesheet, Title, provide_meta_context};
 use leptos_router::{
-    StaticSegment,
+    ParamSegment, StaticSegment,
     components::{Route, Router, Routes},
 };
 
-use crate::tmux_ui::TmuxShell;
+use crate::{pages::members::MembersPage, tmux_ui::TmuxShell};
 
 const HYTAM_ASCII: &str = r#"
  _   _ __   __ _____  _    __  __   _____  _____  ____  _   _
@@ -57,7 +57,8 @@ pub fn AppRoutes() -> impl IntoView {
     view! {
         <Routes fallback=NotFoundPage>
             <Route path=StaticSegment("") view=HomePage/>
-            <Route path=StaticSegment("members") view=|| view! { <PlaceholderWindow title="1:members" path="/members"/> }/>
+            <Route path=StaticSegment("members") view=MembersPage/>
+            <Route path=(StaticSegment("members"), ParamSegment("github")) view=MembersPage/>
             <Route path=StaticSegment("repos") view=|| view! { <PlaceholderWindow title="2:repos" path="/repos"/> }/>
             <Route path=StaticSegment("about") view=|| view! { <PlaceholderWindow title="3:about" path="/about"/> }/>
             <Route path=StaticSegment("memes") view=|| view! { <PlaceholderWindow title="4:memes" path="/memes"/> }/>

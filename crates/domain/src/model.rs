@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "kebab-case")]
 pub enum ThemeId {
     #[default]
+    Hytam,
     TokyoNight,
     Gruvbox,
     Catppuccin,
@@ -14,7 +15,8 @@ pub enum ThemeId {
 
 impl ThemeId {
     /// Ordered list of all available themes.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
+        Self::Hytam,
         Self::TokyoNight,
         Self::Gruvbox,
         Self::Catppuccin,
@@ -26,6 +28,7 @@ impl ThemeId {
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::Hytam => "hytam",
             Self::TokyoNight => "tokyo-night",
             Self::Gruvbox => "gruvbox",
             Self::Catppuccin => "catppuccin",
@@ -38,6 +41,7 @@ impl ThemeId {
     #[must_use]
     pub const fn css_class(self) -> &'static str {
         match self {
+            Self::Hytam => "theme-hytam",
             Self::TokyoNight => "theme-tokyo-night",
             Self::Gruvbox => "theme-gruvbox",
             Self::Catppuccin => "theme-catppuccin",
@@ -50,6 +54,7 @@ impl ThemeId {
     #[must_use]
     pub fn from_name(input: &str) -> Option<Self> {
         match input.trim().to_ascii_lowercase().as_str() {
+            "hytam" | "dark" | "black" | "oled" => Some(Self::Hytam),
             "tokyo-night" | "tokyonight" => Some(Self::TokyoNight),
             "gruvbox" => Some(Self::Gruvbox),
             "catppuccin" => Some(Self::Catppuccin),

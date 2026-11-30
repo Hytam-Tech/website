@@ -1,6 +1,24 @@
-/* Hytam Tech — Terminal tmux Pure CSS & 5 WCAG-AA Themes */
+/* Hytam Tech — Terminal tmux Pure CSS & 6 WCAG-AA Themes */
 
 :root,
+.theme-hytam {
+  --bg: #050507;
+  --bg-pane: #0a0a0d;
+  --bg-elevated: #141419;
+  --fg: #e8e8ed;
+  --fg-muted: #8b8b98;
+  --accent: #38bdf8;
+  --accent-2: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --border: #26262f;
+  --border-active: #4ade80;
+  --status-bg: #0f0f14;
+  --status-fg: #e8e8ed;
+  --session-bg: #4ade80;
+  --session-fg: #050507;
+}
+
 .theme-tokyo-night {
   --bg: #16161e;
   --bg-pane: #1a1b26;
@@ -405,5 +423,259 @@ kbd {
 
   .tmux-notice {
     display: none;
+  }
+}
+
+/* --- Window 1:members (htop + detail + neofetch) --- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tmux-danger {
+  color: var(--danger);
+}
+
+.members-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.members-grep {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1 1 14rem;
+}
+
+.members-grep input {
+  flex: 1 1 auto;
+  min-width: 8rem;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.5rem;
+}
+
+.members-sort-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.members-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.members-list-pane,
+.member-detail {
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  min-width: 0;
+}
+
+.htop-header {
+  margin: 0 0 0.5rem 0;
+  padding: 0.25rem 0.5rem;
+  background: var(--session-bg);
+  color: var(--session-fg);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.htop-scroll {
+  overflow-x: auto;
+}
+
+.htop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.htop-table th {
+  text-align: left;
+  color: var(--fg-muted);
+  border-bottom: 1px solid var(--border);
+  padding: 0.3rem 0.45rem;
+  white-space: nowrap;
+}
+
+.htop-table td {
+  padding: 0.35rem 0.45rem;
+  border-bottom: 1px solid var(--bg-elevated);
+  vertical-align: middle;
+}
+
+.htop-row--selected {
+  background: var(--bg-elevated);
+}
+
+.htop-num {
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.htop-user {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.htop-cpu {
+  white-space: nowrap;
+}
+
+.htop-meter {
+  width: 3.5rem;
+  height: 0.55rem;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+  accent-color: var(--accent-2);
+}
+
+.htop-cmd {
+  color: var(--fg-muted);
+  max-width: 24rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-card-head {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.member-avatar-img {
+  border: 2px solid var(--border-active);
+  background: var(--bg-elevated);
+  object-fit: cover;
+  flex: none;
+}
+
+.member-avatar-ascii {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border-active);
+  background: var(--bg-elevated);
+  color: var(--accent-2);
+  line-height: 1.2;
+  flex: none;
+}
+
+.member-name {
+  margin: 0 0 0.2rem 0;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.member-status {
+  margin: 0.25rem 0 0 0;
+  color: var(--warn);
+}
+
+.member-bio {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--accent-2);
+  background: var(--bg-elevated);
+}
+
+.member-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+}
+
+.member-chip {
+  font-size: 0.82rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--accent-2);
+}
+
+.member-links {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.neofetch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.neofetch-specs {
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.neofetch-specs div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.neofetch-specs dt {
+  min-width: 4.5rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.neofetch-specs dd {
+  margin: 0;
+}
+
+.neofetch-swatches {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+
+.swatch {
+  width: 1.5rem;
+  height: 0.75rem;
+  display: inline-block;
+}
+
+.swatch--1 { background: var(--bg-elevated); }
+.swatch--2 { background: var(--danger); }
+.swatch--3 { background: var(--accent-2); }
+.swatch--4 { background: var(--warn); }
+.swatch--5 { background: var(--accent); }
+.swatch--6 { background: var(--fg); }
+
+@media (max-width: 960px) {
+  .members-grid {
+    grid-template-columns: 1fr;
   }
 }

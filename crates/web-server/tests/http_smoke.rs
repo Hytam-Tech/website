@@ -64,7 +64,7 @@ async fn ssr_routes_render_tmux_shell() {
     ] {
         let (status, _, body) = get_text(test_app(), route).await;
         assert_eq!(status, StatusCode::OK, "route {route} failed");
-        assert!(body.contains("theme-tokyo-night"));
+        assert!(body.contains("theme-hytam"));
         assert!(body.contains("[hytam]"));
     }
 
@@ -101,4 +101,40 @@ async fn static_css_and_robots_served() {
     let (robots_status, _, robots_body) = get_text(test_app(), "/robots.txt").await;
     assert_eq!(robots_status, StatusCode::OK);
     assert!(robots_body.contains("Sitemap:"));
+}
+
+#[tokio::test]
+async fn members_page_lists_all_nine_owners_and_supports_filter_and_detail() {
+    let (status, _, body) = get_text(test_app(), "/members").await;
+    assert_eq!(status, StatusCode::OK);
+    for handle in [
+        "Adibayuluthfiansyah",
+        "aw4e",
+        "aydinsak",
+        "dasbasic",
+        "Dawnistrator",
+        "Faarrel",
+        "luciaans",
+        "NoviHe",
+        "ScaredChallenger",
+    ] {
+        assert!(body.contains(handle), "missing member {handle}");
+    }
+    assert!(body.contains("cat profile.txt"));
+
+    let (detail_status, _, detail_body) = get_text(test_app(), "/members/luciaans").await;
+    assert_eq!(detail_status, StatusCode::OK);
+    assert!(detail_body.contains("Lucians K."));
+    assert!(detail_body.contains("https://github.com/luciaans.png?size=128"));
+
+    let (filter_status, _, filter_body) = get_text(test_app(), "/members?q=aw4e").await;
+    assert_eq!(filter_status, StatusCode::OK);
+    assert!(filter_body.contains("Tasks: 9 owners (1 shown)"));
+    let tbody_start = filter_body.find("<tbody>").expect("htop tbody rendered");
+    let tbody_end = filter_body[tbody_start..]
+        .find("</tbody>")
+        .expect("htop tbody closed");
+    let tbody = &filter_body[tbody_start..tbody_start + tbody_end];
+    assert!(tbody.contains("aw4e"));
+    assert!(!tbody.contains("ScaredChallenger"));
 }

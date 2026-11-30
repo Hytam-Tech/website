@@ -7,8 +7,10 @@ use axum::{
     routing::get,
 };
 use content::ContentBundle;
-use leptos::prelude::LeptosOptions;
-use leptos_axum::{LeptosRoutes, file_and_error_handler, generate_route_list};
+use leptos::prelude::{LeptosOptions, provide_context};
+use leptos_axum::{
+    LeptosRoutes, file_and_error_handler, generate_route_list, handle_server_fns_with_context,
+};
 use serde::Serialize;
 use tower_http::{
     compression::CompressionLayer,
@@ -54,15 +56,30 @@ async fn healthz(State(state): State<AppState>) -> Json<HealthResponse> {
 pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
     let routes = generate_route_list(App);
     let leptos_options = state.leptos_options.clone();
+    let members = Arc::new(state.content.members.clone());
+    let provide_ctx = move || {
+        provide_context(members.clone());
+    };
 
     Router::new()
         .route("/healthz", get(healthz))
+        .route(
+            "/api/{*fn_name}",
+            get({
+                let ctx = provide_ctx.clone();
+                move |req| handle_server_fns_with_context(ctx.clone(), req)
+            })
+            .post({
+                let ctx = provide_ctx.clone();
+                move |req| handle_server_fns_with_context(ctx.clone(), req)
+            }),
+        )
         .nest_service("/style", ServeDir::new(assets_dir.join("style")))
         .nest_service("/fonts", ServeDir::new(assets_dir.join("fonts")))
         // `/memes` is a Leptos page, so meme images live under `/media/memes`.
         .nest_service("/media/memes", ServeDir::new(assets_dir.join("memes")))
         .route_service("/robots.txt", ServeFile::new(assets_dir.join("robots.txt")))
-        .leptos_routes(&state, routes, {
+        .leptos_routes_with_context(&state, routes, provide_ctx, {
             let opts = leptos_options.clone();
             move || shell(opts.clone())
         })
