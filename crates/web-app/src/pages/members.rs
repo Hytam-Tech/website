@@ -6,6 +6,8 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::hooks::{use_params_map, use_query_map};
 
+const NEOFETCH_ASCII: &str = include_str!("../neofetch.txt");
+
 #[cfg(feature = "ssr")]
 pub type UserProfileFetcher = std::sync::Arc<
     dyn Fn(
@@ -500,16 +502,12 @@ fn MemberNeofetch(
     member: Member,
     gh_profile_res: Resource<Result<Option<GitHubUserProfile>, ServerFnError>>,
 ) -> impl IntoView {
-    let initials = member_initials(&member.display_name);
-    let ferris = format!(
-        "    _~^~^~_\n\\) /  o o  \\ (/\n  '_   -   _'\n  / '-----' \\\n /   {initials:^4}    \\\n|  HYTAM-HQ  |\n \\  RUST-RS /\n  '--------'\n    ||  ||\n   _||  ||_"
-    );
     let header = format!("{}@hytam-hq", member.github);
     let sep = "-".repeat(header.len().max(16));
 
     view! {
         <div class="neofetch-grid">
-            <pre class="neofetch-logo" aria-hidden="true">{ferris}</pre>
+            <pre class="neofetch-logo" aria-hidden="true">{NEOFETCH_ASCII}</pre>
             <div>
                 <p class="neofetch-title">{header}</p>
                 <p class="neofetch-sep">{sep}</p>

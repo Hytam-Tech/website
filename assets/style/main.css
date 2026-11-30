@@ -717,10 +717,11 @@ kbd {
 
 .neofetch-logo {
   margin: 0;
-  color: var(--accent-2);
-  font-size: 0.85rem;
-  line-height: 1.15;
+  color: var(--fg);
+  font-size: clamp(3.5px, 0.36vw, 5.5px);
+  line-height: 1.0;
   white-space: pre;
+  flex: none;
 }
 
 .neofetch-title {
