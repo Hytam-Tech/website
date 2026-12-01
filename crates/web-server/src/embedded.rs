@@ -18,12 +18,17 @@ pub async fn serve_embedded(prefix: &'static str, Path(rel): Path<String>) -> im
             .then(|| get("pkg/hytam-website.wasm"))
             .flatten()
     });
+    let cache_control = if prefix == "pkg" {
+        "no-cache"
+    } else {
+        "public, max-age=3600"
+    };
     match found {
         Some((mime, bytes)) => (
             StatusCode::OK,
             [
                 (header::CONTENT_TYPE, mime),
-                (header::CACHE_CONTROL, "public, max-age=3600"),
+                (header::CACHE_CONTROL, cache_control),
             ],
             bytes,
         )
