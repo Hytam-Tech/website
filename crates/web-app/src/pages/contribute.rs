@@ -9,6 +9,21 @@ pub type DocFetcher = std::sync::Arc<
         + Sync,
 >;
 
+const PR_CHECKS: [(&str, &str); 4] = [
+    ("01", "cargo fmt --all -- --check"),
+    ("02", "cargo clippy --all-targets -- -D warnings"),
+    ("03", "cargo test --workspace"),
+    (
+        "04",
+        "Conventional Commits: feat/fix/docs/refactor/test/chore",
+    ),
+];
+
+const QUICKSTART_CMD: &str = "\
+git clone https://github.com/Hytam-Tech/website.git
+cd website
+cargo leptos watch";
+
 #[server(GetDoc, "/api")]
 pub async fn get_doc(kind: DocKind) -> Result<DocPayload, ServerFnError> {
     let fetcher = expect_context::<DocFetcher>();
@@ -75,27 +90,102 @@ pub fn ContributePage(#[prop(default = DocKind::Contributing)] doc: DocKind) -> 
                 </div>
             </div>
 
-            <Suspense fallback=move || view! { <p class="tmux-muted">"fetching .github doc..."</p> }>
-                {move || {
-                    doc_res.get().map(|res| match res {
-                        Err(err) => view! {
-                            <p class="tmux-danger">{format!("gagal memuat dokumen: {err}")}</p>
-                        }
-                        .into_any(),
-                        Ok(payload) => {
-                            let badge = payload.source.badge();
-                            view! {
-                                <p class="repos-status-line">
-                                    <span>"source: Hytam-Tech/.github"</span>
-                                    <span class="source-badge">{format!("[{badge}]")}</span>
-                                </p>
-                                <article class="md-body" inner_html=payload.html/>
-                            }
-                            .into_any()
-                        }
-                    })
-                }}
-            </Suspense>
+            <div class="about-grid">
+                <div class="about-main">
+                    <Suspense fallback=move || view! { <p class="tmux-muted">"fetching .github doc..."</p> }>
+                        {move || {
+                            doc_res.get().map(|res| match res {
+                                Err(err) => view! {
+                                    <p class="tmux-danger">{format!("gagal memuat dokumen: {err}")}</p>
+                                }
+                                .into_any(),
+                                Ok(payload) => {
+                                    let badge = payload.source.badge();
+                                    view! {
+                                        <p class="repos-status-line">
+                                            <span>"source: Hytam-Tech/.github"</span>
+                                            <span class="source-badge">{format!("[{badge}]")}</span>
+                                        </p>
+                                        <article class="md-body" inner_html=payload.html/>
+                                    }
+                                    .into_any()
+                                }
+                            })
+                        }}
+                    </Suspense>
+
+                    <div class="member-actions">
+                        <a
+                            href="https://github.com/Hytam-Tech/website"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="tmux-vkey"
+                        >
+                            "Fork / Repo ↗"
+                        </a>
+                        <a
+                            href="https://github.com/Hytam-Tech/website/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="tmux-vkey"
+                        >
+                            "Good First Issues ↗"
+                        </a>
+                        <a href="/repos" class="tmux-vkey">"2:repos"</a>
+                        <a href="/about" class="tmux-vkey">"3:about"</a>
+                    </div>
+                </div>
+
+                <aside class="about-aside" aria-label="Panduan cepat kontribusi">
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ gh pr checks --required"</p>
+                        <ul class="about-timeline">
+                            {PR_CHECKS
+                                .into_iter()
+                                .map(|(step, cmd)| {
+                                    view! {
+                                        <li>
+                                            <span class="about-hash">{step}</span>
+                                            <span>{cmd}</span>
+                                        </li>
+                                    }
+                                })
+                                .collect_view()}
+                        </ul>
+                    </div>
+
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ git clone --quickstart"</p>
+                        <pre class="meme-ascii">{QUICKSTART_CMD}</pre>
+                    </div>
+
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ contrib --rules"</p>
+                        <dl class="about-kv">
+                            <div>
+                                <dt>"Branch"</dt>
+                                <dd>"main"</dd>
+                            </div>
+                            <div>
+                                <dt>"MSRV"</dt>
+                                <dd>"Rust 1.88+ (Edition 2024)"</dd>
+                            </div>
+                            <div>
+                                <dt>"License"</dt>
+                                <dd>"MIT OR Apache-2.0"</dd>
+                            </div>
+                            <div>
+                                <dt>"Security"</dt>
+                                <dd>"Private Advisory Only"</dd>
+                            </div>
+                            <div>
+                                <dt>"Review"</dt>
+                                <dd>"PR ngawur = dihitamkan!"</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </aside>
+            </div>
         </section>
     }
 }
