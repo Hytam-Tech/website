@@ -30,8 +30,10 @@ RUN chown -R hytam:hytam /app
 USER hytam
 
 ENV HYTAM_HOST=0.0.0.0 \
-    HYTAM_PORT=3000 \
     LEPTOS_ENV=PROD \
+    LEPTOS_OUTPUT_NAME=hytam-website \
+    LEPTOS_SITE_ROOT=target/site \
+    LEPTOS_SITE_PKG_DIR=pkg \
     RUST_LOG=web_server=info,tower_http=info
 
 EXPOSE 3000
