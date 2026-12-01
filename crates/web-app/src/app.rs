@@ -1,6 +1,6 @@
 use domain::{DocKind, ThemeId};
 use leptos::prelude::*;
-use leptos_meta::{Meta, MetaTags, Stylesheet, Title, provide_meta_context};
+use leptos_meta::{Link, Meta, MetaTags, Stylesheet, Title, provide_meta_context};
 use leptos_router::{
     ParamSegment, StaticSegment,
     components::{Route, Router, Routes},
@@ -65,7 +65,8 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
 
     view! {
-        <Stylesheet id="hytam-main" href="/style/main.css?v=7"/>
+        <Stylesheet id="hytam-main" href="/style/main.css?v=8"/>
+        <Link rel="icon" type_="image/png" href="/media/memes/hytam-logo.png"/>
         <Title text="Hytam Tech — Rust On TOP!"/>
         <Meta name="description" content="Website resmi Hytam Tech bertema sesi tmux Linux, ditulis full Rust."/>
         <Meta name="theme-color" content="#000000"/>

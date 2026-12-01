@@ -308,8 +308,12 @@ fn StatusBar() -> impl IntoView {
                 </button>
             </div>
             <div class="tmux-status-right">
-                <span>"hytam-hq"</span>
-                <span>"rust 🦀"</span>
+                <span>"rust · main"</span>
+                <img
+                    src="/media/memes/hytam-logo.png"
+                    alt="Hytam Tech"
+                    class="tmux-status-logo"
+                />
             </div>
         </nav>
     }

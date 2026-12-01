@@ -372,6 +372,14 @@ kbd {
   color: var(--fg-muted);
 }
 
+.tmux-status-logo {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 3px;
+  display: block;
+  object-fit: contain;
+}
+
 .tmux-status-keys {
   display: flex;
   align-items: center;
