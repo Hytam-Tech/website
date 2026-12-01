@@ -12,22 +12,10 @@ const STACK_CHIPS: [&str; 10] = [
 ];
 
 const TIMELINE: [(&str, &str); 4] = [
-    (
-        "0x01",
-        "init: 9 owner ngaku males ngoding tapi langsung buka tmux",
-    ),
-    (
-        "0x02",
-        "feat: deklarasi doktrin \"Siap menghitamkan codebase!\"",
-    ),
-    (
-        "0x03",
-        "feat: mecut AI sampai kena 429 token limit & compact",
-    ),
-    (
-        "HEAD",
-        "release: website SSR + WASM full Rust tanpa JS bloat",
-    ),
+    ("0x01", "init: markas Ngawi resmi dibuka, 9 owner merapat"),
+    ("0x02", "feat: migrasi penuh ke Rust Edition 2024 & tmux"),
+    ("0x03", "chore: ritual harian kejar context window & kopi"),
+    ("HEAD", "release: website resmi live — Rust On TOP!"),
 ];
 
 const AI_QUOTA_BARS: [(&str, f32, &str); 4] = [
@@ -112,7 +100,7 @@ pub fn AboutPage() -> impl IntoView {
                             </div>
                             <div>
                                 <dt>"Motto"</dt>
-                                <dd>"Siap menghitamkan repo!"</dd>
+                                <dd>"Berani nyenggol = hitamkan!"</dd>
                             </div>
                             <div>
                                 <dt>"Engine"</dt>
