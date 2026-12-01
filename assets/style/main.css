@@ -1274,6 +1274,17 @@ kbd {
   flex-shrink: 0;
 }
 
+.about-quota-label {
+  min-width: 4.5rem;
+}
+
+.about-quota-val {
+  min-width: 7.5rem;
+  text-align: right;
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+}
+
 .md-body h1,
 .md-body h2,
 .md-body h3 {

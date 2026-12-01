@@ -30,11 +30,11 @@ const TIMELINE: [(&str, &str); 4] = [
     ),
 ];
 
-const AI_QUOTA_BARS: [(&str, &str, &str); 4] = [
-    ("AI Whip", "98%", "98%"),
-    ("Token", "99%", "99% (LIMIT!)"),
-    ("Context", "94%", "94% (COMPACT)"),
-    ("Ngopi", "100%", "100%"),
+const AI_QUOTA_BARS: [(&str, f32, &str); 4] = [
+    ("AI Whip", 98.0, "98%"),
+    ("Token", 99.0, "99% LIMIT"),
+    ("Context", 94.0, "94% COMPACT"),
+    ("Ngopi", 100.0, "100%"),
 ];
 
 /// Window `3:about`: `cat README.md` + Hytam Tech story, org stats, stack, & timeline.
@@ -157,15 +157,12 @@ pub fn AboutPage() -> impl IntoView {
                         <div class="htop-meters">
                             {AI_QUOTA_BARS
                                 .into_iter()
-                                .map(|(label, width, text)| {
-                                    let style = format!("width: {width};");
+                                .map(|(label, val, text)| {
                                     view! {
-                                        <div class="htop-meter">
-                                            <span class="htop-meter-label">{label}</span>
-                                            <div class="htop-bar">
-                                                <div class="htop-bar-fill" style=style></div>
-                                            </div>
-                                            <span class="htop-meter-val">{text}</span>
+                                        <div class="htop-meter-row">
+                                            <span class="htop-meter-label about-quota-label">{label}</span>
+                                            <meter class="htop-meter-wide" min="0" max="100" value=val></meter>
+                                            <span class="about-quota-val">{text}</span>
                                         </div>
                                     }
                                 })
