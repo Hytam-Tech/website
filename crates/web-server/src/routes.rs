@@ -24,6 +24,7 @@ use web_app::{
 };
 
 use crate::{
+    embedded,
     github::RepoService,
     security::{add_security_headers, attach_rate_limit, shell_with_csp},
 };
@@ -153,7 +154,7 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
         provide_context(memes_fetcher.clone());
     };
 
-    let router = Router::new()
+    let mut router = Router::new()
         .route("/healthz", get(healthz))
         .route("/sitemap.xml", get(sitemap_xml))
         .route("/robots.txt", get(robots_txt))
@@ -167,11 +168,45 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
                 let ctx = provide_ctx.clone();
                 move |req| handle_server_fns_with_context(ctx.clone(), req)
             }),
-        )
-        .nest_service("/style", ServeDir::new(assets_dir.join("style")))
-        .nest_service("/fonts", ServeDir::new(assets_dir.join("fonts")))
-        // `/memes` is a Leptos page, so meme images live under `/media/memes`.
-        .nest_service("/media/memes", ServeDir::new(assets_dir.join("memes")))
+        );
+
+    if assets_dir.join("style").is_dir() {
+        router = router
+            .nest_service("/style", ServeDir::new(assets_dir.join("style")))
+            .nest_service("/fonts", ServeDir::new(assets_dir.join("fonts")))
+            // `/memes` is a Leptos page, so meme images live under `/media/memes`.
+            .nest_service("/media/memes", ServeDir::new(assets_dir.join("memes")));
+    } else {
+        tracing::info!(
+            dir = %assets_dir.display(),
+            "assets dir not found; serving embedded assets"
+        );
+        router = router
+            .route(
+                "/style/{*path}",
+                get(|p| embedded::serve_embedded("style", p)),
+            )
+            .route(
+                "/fonts/{*path}",
+                get(|p| embedded::serve_embedded("fonts", p)),
+            )
+            .route(
+                "/media/memes/{*path}",
+                get(|p| embedded::serve_embedded("memes", p)),
+            );
+    }
+
+    let pkg_dir =
+        Path::new(leptos_options.site_root.as_ref()).join(leptos_options.site_pkg_dir.as_ref());
+    if !pkg_dir.is_dir() {
+        tracing::info!(
+            dir = %pkg_dir.display(),
+            "site pkg dir not found; serving embedded WASM bundle"
+        );
+        router = router.route("/pkg/{*path}", get(|p| embedded::serve_embedded("pkg", p)));
+    }
+
+    let router = router
         .leptos_routes_with_context(&state, routes, provide_ctx, {
             let opts = leptos_options.clone();
             move || shell_with_csp(opts.clone())

@@ -1,0 +1,28 @@
+use axum::{
+    extract::Path,
+    http::{StatusCode, header},
+    response::IntoResponse,
+};
+
+include!(concat!(env!("OUT_DIR"), "/embedded_assets.rs"));
+
+/// Serves a compile-time embedded asset under `prefix` when on-disk assets are absent.
+pub async fn serve_embedded(prefix: &'static str, Path(rel): Path<String>) -> impl IntoResponse {
+    let trimmed = rel.trim_start_matches('/');
+    if trimmed.is_empty() || trimmed.contains("..") || trimmed.contains('\\') {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let key = format!("{prefix}/{trimmed}");
+    match get(&key) {
+        Some((mime, bytes)) => (
+            StatusCode::OK,
+            [
+                (header::CONTENT_TYPE, mime),
+                (header::CACHE_CONTROL, "public, max-age=3600"),
+            ],
+            bytes,
+        )
+            .into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}

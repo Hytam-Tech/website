@@ -1,6 +1,6 @@
 use std::{net::SocketAddr, sync::Arc};
 
-use content::load_from_dir;
+use content::{load_embedded, load_from_dir};
 use leptos::prelude::{LeptosOptions, get_configuration};
 use tokio::net::TcpListener;
 use tracing_subscriber::{EnvFilter, fmt};
@@ -17,7 +17,18 @@ async fn main() -> anyhow::Result<()> {
     fmt().with_env_filter(filter).init();
 
     let cfg = AppConfig::from_env()?;
-    let bundle = Arc::new(load_from_dir(&cfg.data_dir)?);
+    let bundle = Arc::new(match load_from_dir(&cfg.data_dir) {
+        Ok(b) => b,
+        Err(err) if !cfg.data_dir.is_dir() => {
+            tracing::info!(
+                dir = %cfg.data_dir.display(),
+                %err,
+                "data dir not found; using embedded content"
+            );
+            load_embedded()?
+        }
+        Err(err) => return Err(err.into()),
+    });
     let allowed_handles = bundle.members.iter().map(|m| m.github.clone()).collect();
     let repos = Arc::new(RepoService::new(
         cfg.github_token,

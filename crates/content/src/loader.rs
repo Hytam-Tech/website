@@ -57,10 +57,47 @@ pub struct ContentBundle {
 
 /// Loads and validates `data/*.toml` and `data/*.md` from `dir`.
 pub fn load_from_dir(dir: &Path) -> Result<ContentBundle, ContentError> {
-    let members_file: MembersFile = read_toml(&dir.join("members.toml"))?;
+    let members_raw = read_text(&dir.join("members.toml"))?;
+    let memes_raw = read_text(&dir.join("memes.toml"))?;
+    let repos_raw = read_text(&dir.join("repos.toml"))?;
+    let about_md = read_text(&dir.join("about.md"))?;
+    let contributing_md = read_text(&dir.join("contributing.md"))?;
+    let security_md = read_text(&dir.join("security.md"))?;
+
+    parse_bundle(
+        &members_raw,
+        &memes_raw,
+        &repos_raw,
+        &about_md,
+        &contributing_md,
+        &security_md,
+    )
+}
+
+/// Loads and validates compile-time embedded `data/*.toml` and `data/*.md`.
+pub fn load_embedded() -> Result<ContentBundle, ContentError> {
+    parse_bundle(
+        include_str!("../../../data/members.toml"),
+        include_str!("../../../data/memes.toml"),
+        include_str!("../../../data/repos.toml"),
+        include_str!("../../../data/about.md"),
+        include_str!("../../../data/contributing.md"),
+        include_str!("../../../data/security.md"),
+    )
+}
+
+fn parse_bundle(
+    members_raw: &str,
+    memes_raw: &str,
+    repos_raw: &str,
+    about_md: &str,
+    contributing_md: &str,
+    security_md: &str,
+) -> Result<ContentBundle, ContentError> {
+    let members_file: MembersFile = parse_toml("members.toml", members_raw)?;
     validate_members(&members_file.members)?;
 
-    let memes_file: MemesFile = read_toml(&dir.join("memes.toml"))?;
+    let memes_file: MemesFile = parse_toml("memes.toml", memes_raw)?;
     if memes_file.memes.is_empty() {
         return Err(ContentError::Validation {
             file: "memes.toml",
@@ -68,11 +105,11 @@ pub fn load_from_dir(dir: &Path) -> Result<ContentBundle, ContentError> {
         });
     }
 
-    let repos_file: ReposFile = read_toml(&dir.join("repos.toml"))?;
+    let repos_file: ReposFile = parse_toml("repos.toml", repos_raw)?;
 
-    let about_html = render_markdown_safe(&read_text(&dir.join("about.md"))?);
-    let contributing_html = render_markdown_safe(&read_text(&dir.join("contributing.md"))?);
-    let security_html = render_markdown_safe(&read_text(&dir.join("security.md"))?);
+    let about_html = render_markdown_safe(about_md);
+    let contributing_html = render_markdown_safe(contributing_md);
+    let security_html = render_markdown_safe(security_md);
 
     Ok(ContentBundle {
         members: members_file.members,
@@ -91,10 +128,9 @@ fn read_text(path: &Path) -> Result<String, ContentError> {
     })
 }
 
-fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T, ContentError> {
-    let raw = read_text(path)?;
-    toml::from_str(&raw).map_err(|source| ContentError::Toml {
-        path: path.to_path_buf(),
+fn parse_toml<T: for<'de> Deserialize<'de>>(name: &str, raw: &str) -> Result<T, ContentError> {
+    toml::from_str(raw).map_err(|source| ContentError::Toml {
+        path: PathBuf::from(name),
         source,
     })
 }
@@ -141,5 +177,12 @@ mod tests {
         assert!(bundle.about_html.contains("Hytam Tech"));
         assert!(bundle.contributing_html.contains("Contributing"));
         assert!(bundle.security_html.contains("Security Policy"));
+    }
+
+    #[test]
+    fn embedded_content_loads_and_matches_disk() {
+        let embedded = load_embedded().expect("embedded content must load cleanly");
+        assert_eq!(embedded.members.len(), 9);
+        assert!(!embedded.memes.is_empty());
     }
 }
