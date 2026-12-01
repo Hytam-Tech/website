@@ -438,8 +438,8 @@ kbd {
 }
 
 .tmux-dialog {
-  max-width: min(36rem, 92vw);
-  max-height: 80vh;
+  width: min(44rem, 94vw);
+  max-height: 82vh;
   overflow: auto;
   background: var(--bg-elevated);
   border: 2px solid var(--border-active);
@@ -456,7 +456,14 @@ kbd {
   padding: 0;
   margin: 0.75rem 0;
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .tmux-keylist {
+    grid-template-columns: 1fr;
+  }
 }
 
 .crt-enabled .tmux-viewport::after {
@@ -979,6 +986,15 @@ kbd {
   background: transparent;
   border: 0;
   outline: none;
+}
+
+.palette-input:focus,
+.palette-input:focus-visible {
+  outline: none;
+}
+
+.palette-form:focus-within {
+  border-color: var(--accent-2);
 }
 
 .palette-themes {

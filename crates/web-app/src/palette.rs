@@ -64,7 +64,7 @@ pub fn PaletteDialog(
     let input = RwSignal::new(String::new());
     let log = RwSignal::new(vec![(
         "welcome".to_string(),
-        "Ketik `help` untuk daftar command, `Tab` autocomplete, `↑/↓` history.".to_string(),
+        "Type help for commands, Tab to autocomplete, ↑/↓ for history.".to_string(),
     )]);
     let history = RwSignal::new(Vec::<String>::new());
     let hist_pos = RwSignal::new(None::<usize>);
@@ -124,7 +124,7 @@ pub fn PaletteDialog(
                                 log.update(|entries| {
                                     entries.push((
                                         "matrix".to_string(),
-                                        "prefers-reduced-motion aktif: animasi matrix dimatikan."
+                                        "prefers-reduced-motion active: matrix animation disabled."
                                             .to_string(),
                                     ));
                                 });
@@ -199,12 +199,13 @@ pub fn PaletteDialog(
     };
 
     view! {
-        <div class="tmux-overlay">
+        <div class="tmux-overlay" on:click=move |_| on_close.run(())>
             <div
                 class="tmux-dialog palette-dialog"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="palette-title"
+                on:click=move |ev| ev.stop_propagation()
             >
                 <div class="palette-head">
                     <h2 id="palette-title">"command palette (:)"</h2>
@@ -248,7 +249,7 @@ pub fn PaletteDialog(
                         class="palette-input"
                         autocomplete="off"
                         spellcheck="false"
-                        placeholder="help, cd members, theme gruvbox, cowsay halo..."
+                        placeholder="help, cd members, theme gruvbox, cowsay hello..."
                         prop:value=move || input.get()
                         on:input=move |ev| input.set(event_target_value(&ev))
                         on:keydown=on_keydown

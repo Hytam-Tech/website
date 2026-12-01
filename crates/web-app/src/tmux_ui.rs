@@ -19,18 +19,28 @@ use crate::{
     palette::PaletteDialog,
 };
 
-/// Prefix commands as `(key, description, action)`; shared by the hint strip and help dialog.
-const BINDINGS: [(&str, &str, Action); 10] = [
-    ("n", "window berikutnya", Action::NextWindow),
-    ("p", "window sebelumnya", Action::PrevWindow),
-    ("%", "split kiri/kanan", Action::Split(SplitDir::LeftRight)),
-    ("\"", "split atas/bawah", Action::Split(SplitDir::TopBottom)),
-    ("o", "ganti pane", Action::NextPane),
-    ("z", "zoom pane", Action::ToggleZoom),
-    ("d", "detach session", Action::Detach),
-    ("c", "new window", Action::NewWindow),
-    (":", "command palette", Action::OpenPalette),
-    ("?", "daftar keybinding", Action::OpenHelp),
+/// Prefix commands as `(key, short_hint, tmux_cmd, action)`; shared by hint strip and help dialog.
+const BINDINGS: [(&str, &str, &str, Action); 10] = [
+    ("n", "next", "next-window", Action::NextWindow),
+    ("p", "prev", "previous-window", Action::PrevWindow),
+    (
+        "%",
+        "v-split",
+        "split-window -h",
+        Action::Split(SplitDir::LeftRight),
+    ),
+    (
+        "\"",
+        "h-split",
+        "split-window -v",
+        Action::Split(SplitDir::TopBottom),
+    ),
+    ("o", "pane", "select-pane -t :.+", Action::NextPane),
+    ("z", "zoom", "resize-pane -Z", Action::ToggleZoom),
+    ("d", "detach", "detach-client", Action::Detach),
+    ("c", "new", "new-window", Action::NewWindow),
+    (":", "cmd", "command-prompt", Action::OpenPalette),
+    ("?", "keys", "list-keys", Action::OpenHelp),
 ];
 
 /// Shared handle every tmux component reads from context.
@@ -230,8 +240,7 @@ fn ShellPane() -> impl IntoView {
         <p class="tmux-prompt">
             "guest@hytam:~$ "<span class="tmux-cursor" aria-hidden="true">"▮"</span>
         </p>
-        // TODO(edit-me): copy pane kosong.
-        <p class="tmux-muted">"Pane kosong. Tekan Ctrl+B lalu o buat balik ke pane lain."</p>
+        <p class="tmux-muted">"Empty pane. Press Ctrl+B then o to switch panes."</p>
     }
 }
 
@@ -335,12 +344,12 @@ fn PrefixHints() -> impl IntoView {
     let tmux = expect_context::<Tmux>();
 
     view! {
-        <div class="tmux-hints" role="group" aria-label="Pilih perintah tmux">
+        <div class="tmux-hints" role="group" aria-label="Select tmux command">
             <span class="tmux-hints-title">"^B →"</span>
-            <span class="tmux-muted">"0-5 pindah window"</span>
+            <span class="tmux-muted">"0-5 win"</span>
             {BINDINGS
                 .into_iter()
-                .map(|(key, description, action)| {
+                .map(|(key, short_hint, _, action)| {
                     view! {
                         <button
                             type="button"
@@ -349,7 +358,7 @@ fn PrefixHints() -> impl IntoView {
                         >
                             <kbd>{key}</kbd>
                             " "
-                            {description}
+                            {short_hint}
                         </button>
                     }
                 })
@@ -360,7 +369,7 @@ fn PrefixHints() -> impl IntoView {
                 on:click=move |_| tmux.dispatch.run(Action::Cancel)
             >
                 <kbd>"Esc"</kbd>
-                " batal"
+                " cancel"
             </button>
         </div>
     }
@@ -371,32 +380,40 @@ fn HelpDialog() -> impl IntoView {
     let tmux = expect_context::<Tmux>();
 
     view! {
-        <div class="tmux-overlay">
-            <div class="tmux-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
-                <h2 id="help-title">"tmux keybindings"</h2>
+        <div class="tmux-overlay" on:click=move |_| tmux.dispatch.run(Action::Cancel)>
+            <div
+                class="tmux-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="help-title"
+                on:click=move |ev| ev.stop_propagation()
+            >
+                <div class="palette-head">
+                    <h2 id="help-title">"tmux keybindings"</h2>
+                    <button
+                        type="button"
+                        class="tmux-vkey"
+                        on:click=move |_| tmux.dispatch.run(Action::Cancel)
+                    >
+                        "[ Esc ]"
+                    </button>
+                </div>
                 <p>
-                    "Prefix: "<kbd>"Ctrl+B"</kbd>" (atau tombol [ ^B ] di status bar), lalu:"
+                    "Prefix: "<kbd>"Ctrl+B"</kbd>" (or [ ^B ] in status bar):"
                 </p>
                 <ul class="tmux-keylist">
-                    <li><kbd>"0-5"</kbd>" — pindah ke window bernomor"</li>
+                    <li><kbd>"0-5"</kbd>" — select-window"</li>
                     {BINDINGS
                         .into_iter()
-                        .map(|(key, description, _)| {
-                            view! { <li><kbd>{key}</kbd>" — "{description}</li> }
+                        .map(|(key, _, tmux_cmd, _)| {
+                            view! { <li><kbd>{key}</kbd>" — "{tmux_cmd}</li> }
                         })
                         .collect_view()}
                 </ul>
-                <p>
-                    "Tanpa prefix: "<kbd>":"</kbd>" command palette, "<kbd>"?"</kbd>
-                    " bantuan ini, "<kbd>"Esc"</kbd>" tutup."
+                <p class="tmux-muted">
+                    "Direct: "<kbd>":"</kbd>" command-prompt, "<kbd>"?"</kbd>
+                    " list-keys, "<kbd>"Esc"</kbd>" close."
                 </p>
-                <button
-                    type="button"
-                    class="tmux-vkey"
-                    on:click=move |_| tmux.dispatch.run(Action::Cancel)
-                >
-                    "[ Esc ] tutup"
-                </button>
             </div>
         </div>
     }
@@ -415,8 +432,7 @@ fn DetachedDialog() -> impl IntoView {
                 aria-labelledby="detached-title"
             >
                 <pre id="detached-title">"[detached (from session hytam)]"</pre>
-                // TODO(edit-me): copy detach.
-                <p>"Session masih hidup di markas. Tekan Enter atau klik buat nyambung lagi:"</p>
+                <p>"Session still running in background. Press Enter or click to reattach:"</p>
                 <button
                     type="button"
                     class="tmux-vkey"
