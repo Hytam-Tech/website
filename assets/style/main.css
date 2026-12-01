@@ -1679,7 +1679,7 @@ kbd {
 @keyframes tmux-pane-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -1699,7 +1699,7 @@ kbd {
 @keyframes tmux-pop-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -1710,7 +1710,7 @@ kbd {
 @keyframes tmux-slide-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -1719,12 +1719,16 @@ kbd {
 }
 
 .tmux-pane > section {
-  animation: tmux-pane-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  animation: tmux-pane-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tmux-win-tab {
   position: relative;
-  transition: background-color 140ms ease, color 140ms ease, transform 90ms ease;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tmux-win-tab::after {
@@ -1737,7 +1741,7 @@ kbd {
   background: var(--accent-2);
   transform: scaleX(0);
   transform-origin: center;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tmux-win-tab:hover::after,
@@ -1752,25 +1756,25 @@ kbd {
 
 .tmux-vkey {
   transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease,
-    transform 90ms ease;
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .home-menu-item {
   transition:
-    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 140ms ease,
-    border-color 140ms ease;
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 240ms ease,
+    border-color 240ms ease;
 }
 
 .home-menu-item:hover {
-  transform: translateX(4px);
+  transform: translateX(6px);
 }
 
 .about-card {
-  transition: border-color 140ms ease;
+  transition: border-color 240ms ease;
 }
 
 .about-card:hover {
@@ -1778,16 +1782,18 @@ kbd {
 }
 
 .tmux-overlay {
-  animation: tmux-fade-in 120ms ease-out both;
+  animation: tmux-fade-in 240ms ease-out both;
 }
 
 .tmux-dialog,
 .meme-lightbox {
-  animation: tmux-pop-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  animation: tmux-pop-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .tmux-hints {
-  animation: tmux-slide-up 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  animation: tmux-slide-up 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
