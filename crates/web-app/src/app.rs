@@ -123,7 +123,7 @@ fn HomePage() -> impl IntoView {
                 <h1 id="home-heading" class="tmux-tagline home-heading">"Rusdi On TOP!"</h1>
                 <p class="home-subtitle">"(typo? bukan, Rust-nya emang di-Rusdi-kan)"</p>
                 <p>
-                    "Selamat datang di markas, Mas. Jangan kaget, di sini semua serba Ngawi."
+                    "Selamat datang di markas, Mas. Suki liar mending keluar aja sebelum dihitamkan — ini khusus para member!"
                     <br/>
                     "Borrow checker-nya galak, tapi Mas Rusdi lebih galak."
                 </p>
