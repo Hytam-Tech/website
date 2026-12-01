@@ -132,16 +132,13 @@ pub fn build_router(state: AppState, assets_dir: &Path) -> Router {
         }
     });
     let memes_fetcher: MemesFetcher = Arc::new({
-        let svc = repo_svc.clone();
         let local = memes.clone();
-        move |force_refresh| {
-            let svc = svc.clone();
+        move || {
             let local = local.clone();
             Box::pin(async move {
-                if force_refresh {
-                    svc.refresh_memes(&local).await
-                } else {
-                    svc.get_memes(&local).await
+                domain::MemesPayload {
+                    memes: (*local).clone(),
+                    source: domain::DataSourceStatus::Live,
                 }
             })
         }

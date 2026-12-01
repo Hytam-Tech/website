@@ -215,20 +215,20 @@ async fn phase6_about_memes_contribute_and_security_render() {
 
     let (memes_st, _, memes_body) = get_text(test_app(), "/memes").await;
     assert_eq!(memes_st, StatusCode::OK);
-    assert!(memes_body.contains("tail -f /var/log/meme.log"));
-    assert!(memes_body.contains("WHEN YAH JAGO NGODING"));
+    assert!(memes_body.contains("ls -la ~/gallery"));
+    assert!(memes_body.contains("Aku Rust"));
 
-    let (cat_st, _, cat_body) = get_text(test_app(), "/memes?cat=borrow-checker").await;
+    let (cat_st, _, cat_body) = get_text(test_app(), "/memes?cat=admin").await;
     assert_eq!(cat_st, StatusCode::OK);
     let feed_start = cat_body
-        .find("<ul class=\"meme-feed\"")
-        .expect("meme feed rendered");
+        .find("<ul class=\"gallery-grid\"")
+        .expect("gallery grid rendered");
     let feed_end = cat_body[feed_start..]
         .find("</ul>")
-        .expect("meme feed closed");
+        .expect("gallery grid closed");
     let feed = &cat_body[feed_start..feed_start + feed_end];
-    assert!(feed.contains("Nego Sama Borrow Checker"));
-    assert!(!feed.contains("Mode Hemat Energi"));
+    assert!(feed.contains("Patuhi Perintah Admin"));
+    assert!(!feed.contains("Aku Rust"));
 
     let (contrib_st, _, contrib_body) = get_text(test_app(), "/contribute").await;
     assert_eq!(contrib_st, StatusCode::OK);

@@ -1,67 +1,111 @@
-# Koleksi meme coding Indonesia untuk window 4:memes & :fortune.
-# TODO(edit-me): tambah atau sesuaikan meme lokal di sini (tanpa hotlink gambar berhak cipta).
+[[memes]]
+id = "gallery-01"
+category = "admin"
+title = "Patuhi Perintah Admin"
+body = "Aturan nomor satu di markas Hytam Tech."
+image_path = "/media/memes/gallery-01.jpg"
 
 [[memes]]
-id = "when-yah"
-category = "jago-ngoding"
-title = "WHEN YAH JAGO NGODING"
-body = "Buka VS Code niat bikin OS, 2 jam kemudian masih milih font & tema tmux."
-ascii = """
-+----------------------------------+
-|  WHEN YAH JAGO NGODING           |
-|  *masih baca error E0382*        |
-+----------------------------------+
-"""
+id = "gallery-02"
+category = "admin"
+title = "Gak Usah Banyak Nyocot"
+body = "Kata admin langsung eksekusi."
+image_path = "/media/memes/gallery-02.jpg"
 
 [[memes]]
-id = "borrow-checker-nego"
-category = "borrow-checker"
-title = "Nego Sama Borrow Checker"
-body = "Me: 'Pinjam sebentar doang bang.' rustc: 'cannot borrow as mutable because it is also borrowed as immutable.'"
-ascii = """
-error[E0502]: cannot borrow `kopi` as mutable
-  --> src/ngawi.rs:42:5
-   |
-   | Mas Rusdi lagi minjem di baris 40
-"""
+id = "gallery-03"
+category = "reaction"
+title = "Gak Beres"
+body = "Ekspresi pas lihat PR tanpa cargo fmt."
+image_path = "/media/memes/gallery-03.jpg"
 
 [[memes]]
-id = "males-ngoding"
-category = "males-ngoding"
-title = "Mode Hemat Energi"
-body = "Bilangnya 'orang males belajar ngoding', tapi Cargo.lock-nya 400 crate."
-ascii = """
-[==================================] 399/400 crates
-Waiting for Mas Amba to wake up...
-"""
+id = "gallery-04"
+category = "rust"
+title = "Aku Rust"
+body = "Rust On TOP! Official drip Hytam Tech."
+image_path = "/media/memes/gallery-04.jpg"
 
 [[memes]]
-id = "compile-error-kemenangan"
-category = "compile-error"
-title = "100 Errors -> 1 Warning"
-body = "Rasanya nge-fix satu semicolon terus 47 compile error tiba-tiba hilang semua."
-ascii = """
-before : 47 errors, 0 warnings
-fix    : ;
-after  :  0 errors, 1 warning (unused `semangat`)
-"""
+id = "gallery-05"
+category = "reaction"
+title = "Ya Ya OTW!"
+body = "Katanya OTW deploy, padahal masih cargo build."
+image_path = "/media/memes/gallery-05.jpg"
 
 [[memes]]
-id = "works-on-my-machine"
-category = "works-on-my-machine"
-title = "Works on My Machine"
-body = "Di laptop jalan, di Docker meledak -> yaudah kirim laptopnya ke server."
-ascii = """
-$ docker run hytam:prod -> PANIC
-$ laptop-mas-amba       -> 200 OK
-"""
+id = "gallery-06"
+category = "coding"
+title = "Pura-Pura Fokus"
+body = "Padahal lagi nungguin AI kelar generate."
+image_path = "/media/memes/gallery-06.jpg"
 
 [[memes]]
-id = "jomok-unwrap"
-category = "jomok-coding"
-title = "Jomok `.unwrap()` di Production"
-body = "Senior: 'Jangan pakai .unwrap() di prod.' Junior: `.expect(\"tolong jangan panic pls\")`."
-ascii = """
-thread 'main' panicked at 'tolong jangan panic pls'
-note: sertifikasi Sungut Lele tidak menjamin uptime
-"""
+id = "gallery-07"
+category = "reaction"
+title = "Ya Ya Saya Setuju"
+body = "Approve PR biar cepat pulang."
+image_path = "/media/memes/gallery-07.jpg"
+
+[[memes]]
+id = "gallery-08"
+category = "admin"
+title = "Terimakasih Telah Menginfokan"
+body = "Noted, langsung masuk backlog."
+image_path = "/media/memes/gallery-08.jpg"
+
+[[memes]]
+id = "gallery-09"
+category = "admin"
+title = "Harap Diperhatikan Tata Krama"
+body = "Sopan santun wajib saat code review."
+image_path = "/media/memes/gallery-09.jpg"
+
+[[memes]]
+id = "gallery-10"
+category = "squad"
+title = "Andai Waktu Bisa Diulang"
+body = "Sebelum ketik git push --force."
+image_path = "/media/memes/gallery-10.jpg"
+
+[[memes]]
+id = "gallery-11"
+category = "admin"
+title = "Yang Jomok Aja Sopan"
+body = "Masa suki liar sok jagoan."
+image_path = "/media/memes/gallery-11.jpg"
+
+[[memes]]
+id = "gallery-12"
+category = "squad"
+title = "Suki Anak Sehat"
+body = "Dokumentasi warga markas Ngawi."
+image_path = "/media/memes/gallery-12.jpg"
+
+[[memes]]
+id = "gallery-13"
+category = "squad"
+title = "Bersama Berkarya!"
+body = "Pair programming versi Hytam Tech."
+image_path = "/media/memes/gallery-13.jpg"
+
+[[memes]]
+id = "gallery-14"
+category = "reaction"
+title = "Awas Kamu Guwa Tandain"
+body = "Khusus pelaku .unwrap() di production."
+image_path = "/media/memes/gallery-14.jpg"
+
+[[memes]]
+id = "gallery-15"
+category = "squad"
+title = "Sahabat Selamanya"
+body = "Tim solid 9 admin Hytam Tech."
+image_path = "/media/memes/gallery-15.jpg"
+
+[[memes]]
+id = "gallery-16"
+category = "admin"
+title = "Info Kabar Baik Bosku"
+body = "Siap tampung PR bagus dan ide gila."
+image_path = "/media/memes/gallery-16.jpg"
