@@ -1836,26 +1836,45 @@ kbd {
   }
 
   .home-grid {
-    position: relative;
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .home-copy {
+    display: contents;
+  }
+
+  .home-copy > * {
+    order: 3;
+  }
+
+  .home-copy > .tmux-prompt,
+  .home-copy > .tmux-ascii,
+  .home-copy > .home-motd {
+    order: 1;
   }
 
   .home-art {
-    position: absolute;
-    inset: auto -1rem 0 auto;
-    margin: 0;
+    order: 2;
+    position: static;
+    inset: auto;
+    margin: 0.4rem 0 0.5rem 0;
+    padding: 0.25rem 0 0 0;
+    opacity: 1;
     pointer-events: none;
-    z-index: 0;
-    opacity: 0.22;
-    justify-content: flex-end;
+    display: flex;
+    justify-content: center;
     align-items: flex-end;
+    border-bottom: 1px solid var(--border);
   }
 
   .home-mascot-img {
-    height: 15rem;
+    height: 12.5rem;
     width: auto;
-    max-width: none;
+    max-width: 100%;
     max-height: none;
+    object-fit: contain;
     transform: none;
   }
 
