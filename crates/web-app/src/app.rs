@@ -165,8 +165,8 @@ fn HomePage() -> impl IntoView {
                     <br/>
                     "Kalau panik, "<kbd>":q!"</kbd>" lalu pura-pura gak kenal sama kodenya."
                 </p>
-                <div class="home-status-box" aria-label="Ngawi status">
-                    <p class="home-status-title">"┌─ ngawi status"</p>
+                <div class="home-status-box" aria-label="Hytam status">
+                    <p class="home-status-title">"┌─ hytam status"</p>
                     <dl class="home-status-grid">
                         <div>
                             <dt>"org"</dt>
@@ -180,12 +180,12 @@ fn HomePage() -> impl IntoView {
                                 </a>
                             </dd>
                         </div>
-                        <div><dt>"lang"</dt><dd>"Rust 2024"</dd></div>
-                        <div><dt>"crew"</dt><dd>"9 aktif (Ngawi)"</dd></div>
-                        <div><dt>"wm"</dt><dd>"tmux-rs"</dd></div>
+                        <div><dt>"stack"</dt><dd>"Rust 2024"</dd></div>
+                        <div><dt>"admin"</dt><dd>"9 admin aktif"</dd></div>
+                        <div><dt>"shell"</dt><dd>"tmux-rs"</dd></div>
                         <div class="home-status-wide">
-                            <dt>"health"</dt>
-                            <dd><span class="boot-ok">"[ OK ]"</span>" borrow checker galak"</dd>
+                            <dt>"status"</dt>
+                            <dd><span class="boot-ok">"[ OK ]"</span>" siap menghitamkan prod"</dd>
                         </div>
                     </dl>
                 </div>
