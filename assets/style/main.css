@@ -1285,6 +1285,36 @@ kbd {
   font-size: 0.8rem;
 }
 
+.contribute-page .doc-toolbar {
+  margin-bottom: 0.5rem;
+  padding: 0.4rem 0.65rem;
+}
+
+.contribute-page .repos-status-line {
+  margin: 0;
+}
+
+.contribute-page .md-body {
+  line-height: 1.5;
+}
+
+.contribute-page .md-body h1,
+.contribute-page .md-body h2,
+.contribute-page .md-body h3 {
+  margin: 0.65rem 0 0.35rem 0;
+}
+
+.contribute-page .md-body p,
+.contribute-page .md-body ol,
+.contribute-page .md-body ul {
+  margin: 0.35rem 0;
+}
+
+.contribute-page .md-body pre {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+}
+
 .md-body h1,
 .md-body h2,
 .md-body h3 {
