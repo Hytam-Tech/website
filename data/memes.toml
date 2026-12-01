@@ -109,3 +109,31 @@ category = "admin"
 title = "Info Kabar Baik Bosku"
 body = "Siap tampung PR bagus dan ide gila."
 image_path = "/media/memes/gallery-16.jpg"
+
+[[memes]]
+id = "gallery-17"
+category = "coding"
+title = "When Yah Jago Ngoding"
+body = "Masih menatap error E0382 di terminal."
+image_path = "/media/memes/gallery-17.jpg"
+
+[[memes]]
+id = "gallery-18"
+category = "reaction"
+title = "Hati-Hati Saat Saya Mengetik"
+body = "Jangan ganggu pas lagi debugging jam 2 pagi."
+image_path = "/media/memes/gallery-18.jpg"
+
+[[memes]]
+id = "gallery-19"
+category = "coding"
+title = "Andai Gw Sepuh Pasti Diajak"
+body = "Yang noob gak diajak review PR."
+image_path = "/media/memes/gallery-19.jpg"
+
+[[memes]]
+id = "gallery-20"
+category = "admin"
+title = "Anda Bukan Admin Lagi"
+body = "Efek samping nge-push .unwrap() ke main."
+image_path = "/media/memes/gallery-20.jpg"

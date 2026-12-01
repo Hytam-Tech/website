@@ -73,7 +73,7 @@ pub fn AboutPage() -> impl IntoView {
                     <div class="member-actions">
                         <a href="/members" class="tmux-vkey">"1:members"</a>
                         <a href="/repos" class="tmux-vkey">"2:repos"</a>
-                        <a href="/memes" class="tmux-vkey">"4:memes"</a>
+                        <a href="/gallery" class="tmux-vkey">"4:gallery"</a>
                         <a href="/contribute" class="tmux-vkey">"5:contribute"</a>
                     </div>
                 </div>

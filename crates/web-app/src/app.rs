@@ -70,7 +70,7 @@ pub fn App() -> impl IntoView {
         <Meta name="description" content="Website resmi Hytam Tech bertema sesi tmux Linux, ditulis full Rust."/>
         <Meta name="theme-color" content="#000000"/>
         <Meta property="og:title" content="Hytam Tech — Rust On TOP!"/>
-        <Meta property="og:description" content="Sesi tmux markas Hytam Tech: 9 Rustacean Ngawi, GitHub repos, meme log, dan panduan kontribusi."/>
+        <Meta property="og:description" content="Sesi tmux markas Hytam Tech: 9 Rustacean Ngawi, GitHub repos, galeri foto, dan panduan kontribusi."/>
         <Meta property="og:type" content="website"/>
         <Meta name="twitter:card" content="summary_large_image"/>
 
@@ -90,6 +90,7 @@ pub fn AppRoutes() -> impl IntoView {
             <Route path=(StaticSegment("members"), ParamSegment("github")) view=MembersPage/>
             <Route path=StaticSegment("repos") view=ReposPage/>
             <Route path=StaticSegment("about") view=AboutPage/>
+            <Route path=StaticSegment("gallery") view=MemesPage/>
             <Route path=StaticSegment("memes") view=MemesPage/>
             <Route path=StaticSegment("contribute") view=|| view! { <ContributePage doc=DocKind::Contributing/> }/>
             <Route path=StaticSegment("security") view=|| view! { <ContributePage doc=DocKind::Security/> }/>
@@ -147,9 +148,9 @@ fn HomePage() -> impl IntoView {
                         </a>
                     </li>
                     <li>
-                        <a href="/memes" class="home-menu-item">
-                            <span class="home-menu-key">"4:memes"</span>
-                            <span class="home-menu-desc">"— tail -f /var/log/meme.log (kualitas jomok, sertifikasi Sungut Lele)"</span>
+                        <a href="/gallery" class="home-menu-item">
+                            <span class="home-menu-key">"4:gallery"</span>
+                            <span class="home-menu-desc">"— ls -la ~/gallery (koleksi foto resmi warga markas)"</span>
                         </a>
                     </li>
                     <li>

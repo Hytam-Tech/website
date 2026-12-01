@@ -75,7 +75,7 @@ async fn ssr_routes_render_tmux_shell() {
         "/members",
         "/repos",
         "/about",
-        "/memes",
+        "/gallery",
         "/contribute",
         "/security",
     ] {
@@ -213,12 +213,12 @@ async fn phase6_about_memes_contribute_and_security_render() {
     assert!(about_body.contains("cat README.md"));
     assert!(about_body.contains("Hytam Tech"));
 
-    let (memes_st, _, memes_body) = get_text(test_app(), "/memes").await;
+    let (memes_st, _, memes_body) = get_text(test_app(), "/gallery").await;
     assert_eq!(memes_st, StatusCode::OK);
     assert!(memes_body.contains("ls -la ~/gallery"));
     assert!(memes_body.contains("Aku Rust"));
 
-    let (cat_st, _, cat_body) = get_text(test_app(), "/memes?cat=admin").await;
+    let (cat_st, _, cat_body) = get_text(test_app(), "/gallery?cat=admin").await;
     assert_eq!(cat_st, StatusCode::OK);
     let feed_start = cat_body
         .find("<ul class=\"gallery-grid\"")

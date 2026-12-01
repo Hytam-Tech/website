@@ -123,7 +123,7 @@ impl WindowId {
             Self::Members => "1:members",
             Self::Repos => "2:repos",
             Self::About => "3:about",
-            Self::Memes => "4:memes",
+            Self::Memes => "4:gallery",
             Self::Contribute => "5:contribute",
         }
     }
@@ -136,7 +136,7 @@ impl WindowId {
             Self::Members => "/members",
             Self::Repos => "/repos",
             Self::About => "/about",
-            Self::Memes => "/memes",
+            Self::Memes => "/gallery",
             Self::Contribute => "/contribute",
         }
     }
@@ -150,7 +150,7 @@ impl WindowId {
             "members" => Self::Members,
             "repos" => Self::Repos,
             "about" => Self::About,
-            "memes" => Self::Memes,
+            "gallery" | "memes" => Self::Memes,
             "contribute" | "security" => Self::Contribute,
             _ => Self::Home,
         }

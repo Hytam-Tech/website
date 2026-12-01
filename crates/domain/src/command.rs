@@ -15,7 +15,7 @@ const WINDOW_TARGETS: [&str; 7] = [
     "members",
     "repos",
     "about",
-    "memes",
+    "gallery",
     "contribute",
     "security",
 ];
@@ -212,7 +212,7 @@ pub fn execute_command(cmd: &Command, fortune_idx: usize) -> CommandOutcome {
         },
         Command::Ls => CommandOutcome {
             output: Some(
-                "windows:  0:home  1:members  2:repos  3:about  4:memes  5:contribute\nfiles:    README.md  CONTRIBUTING.md  SECURITY.md  profile.txt"
+                "windows:  0:home  1:members  2:repos  3:about  4:gallery  5:contribute\nfiles:    README.md  CONTRIBUTING.md  SECURITY.md  profile.txt"
                     .to_string(),
             ),
             effect: None,
@@ -343,7 +343,7 @@ fn resolve_window_route(target: &str) -> Option<&'static str> {
         "members" | "1" => Some(WindowId::Members.route()),
         "repos" | "2" => Some(WindowId::Repos.route()),
         "about" | "3" => Some(WindowId::About.route()),
-        "memes" | "4" => Some(WindowId::Memes.route()),
+        "gallery" | "memes" | "4" => Some(WindowId::Memes.route()),
         "contribute" | "5" => Some(WindowId::Contribute.route()),
         "security" => Some("/security"),
         _ => None,
@@ -389,7 +389,8 @@ mod tests {
     #[test]
     fn autocomplete_completes_commands_and_arguments() {
         assert_eq!(autocomplete("neo"), vec!["neofetch"]);
-        assert_eq!(autocomplete("cd mem"), vec!["cd members", "cd memes"]);
+        assert_eq!(autocomplete("cd mem"), vec!["cd members"]);
+        assert_eq!(autocomplete("cd gal"), vec!["cd gallery"]);
         assert_eq!(autocomplete("cd memb"), vec!["cd members"]);
         assert_eq!(autocomplete("theme dr"), vec!["theme dracula"]);
         assert_eq!(autocomplete("cat SEC"), vec!["cat SECURITY.md"]);

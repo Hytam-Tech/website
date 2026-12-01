@@ -35,7 +35,7 @@ const CONTRIB_IDEAS: [(&str, &str); 3] = [
     ),
     (
         "doc",
-        "Rapikan docs, tambah meme fallback di data/memes.toml, atau lapor bug di Issues",
+        "Rapikan docs, tambah foto galeri di data/memes.toml, atau lapor bug di Issues",
     ),
 ];
 

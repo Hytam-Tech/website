@@ -74,7 +74,7 @@ async fn sitemap_xml(State(state): State<AppState>) -> impl IntoResponse {
         "/members",
         "/repos",
         "/about",
-        "/memes",
+        "/gallery",
         "/contribute",
         "/security",
     ] {

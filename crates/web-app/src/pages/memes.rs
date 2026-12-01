@@ -32,7 +32,7 @@ pub fn MemesPage() -> impl IntoView {
 
     view! {
         <section class="memes-page" aria-labelledby="memes-heading">
-            <Title text="4:memes — Hytam Tech"/>
+            <Title text="4:gallery — Hytam Tech"/>
             <p class="tmux-prompt">"guest@hytam:~$ ls -la ~/gallery"</p>
             <h1 id="memes-heading" class="sr-only">"Galeri Foto Hytam Tech"</h1>
 
