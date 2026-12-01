@@ -160,7 +160,7 @@ pub fn MemesPage() -> impl IntoView {
                                                 on:click=move |_| zoomed_idx.set(None)
                                             >
                                                 <div
-                                                    class="tmux-help-box meme-lightbox"
+                                                    class="tmux-dialog meme-lightbox"
                                                     on:click=move |ev| ev.stop_propagation()
                                                 >
                                                     <div class="palette-head">
