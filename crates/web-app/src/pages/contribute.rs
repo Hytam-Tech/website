@@ -24,6 +24,31 @@ git clone https://github.com/Hytam-Tech/website.git
 cd website
 cargo leptos watch";
 
+const CONTRIB_IDEAS: [(&str, &str); 3] = [
+    (
+        "ui",
+        "Tambah tema terminal, poles tampilan/a11y, atau ide easter egg command palette (:)",
+    ),
+    (
+        "rs",
+        "Fix bug di crates/domain, content, web-app, atau tambah unit/HTTP smoke test",
+    ),
+    (
+        "doc",
+        "Rapikan docs, tambah meme fallback di data/memes.toml, atau lapor bug di Issues",
+    ),
+];
+
+const ISSUE_LABELS: [&str; 7] = [
+    "good-first-issue",
+    "bug",
+    "enhancement",
+    "rust",
+    "ui-tmux",
+    "security",
+    "docs",
+];
+
 #[server(GetDoc, "/api")]
 pub async fn get_doc(kind: DocKind) -> Result<DocPayload, ServerFnError> {
     let fetcher = expect_context::<DocFetcher>();
@@ -114,6 +139,23 @@ pub fn ContributePage(#[prop(default = DocKind::Contributing)] doc: DocKind) -> 
                         }}
                     </Suspense>
 
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ contrib --ideas"</p>
+                        <ul class="about-timeline">
+                            {CONTRIB_IDEAS
+                                .into_iter()
+                                .map(|(tag, desc)| {
+                                    view! {
+                                        <li>
+                                            <span class="about-hash">{tag}</span>
+                                            <span>{desc}</span>
+                                        </li>
+                                    }
+                                })
+                                .collect_view()}
+                        </ul>
+                    </div>
+
                     <div class="member-actions">
                         <a
                             href="https://github.com/Hytam-Tech/website"
@@ -183,6 +225,19 @@ pub fn ContributePage(#[prop(default = DocKind::Contributing)] doc: DocKind) -> 
                                 <dd>"PR ngawur = dihitamkan!"</dd>
                             </div>
                         </dl>
+                    </div>
+
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ gh label list"</p>
+                        <div class="member-stack">
+                            {ISSUE_LABELS
+                                .into_iter()
+                                .map(|lbl| view! { <span class="member-chip">{lbl}</span> })
+                                .collect_view()}
+                        </div>
+                        <p class="tmux-muted">
+                            "Sertakan ringkasan perubahan + hasil cargo test di deskripsi PR biar cepat di-merge."
+                        </p>
                     </div>
                 </aside>
             </div>
