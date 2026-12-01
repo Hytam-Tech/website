@@ -1,20 +1,20 @@
 # Hytam Tech — Rust On TOP!
 
-Kolektif 9 Rustacean dari markas Ngawi yang merakit software cepat, aman, dan tanpa drama runtime. Semua kode publik kami hidup di [github.com/Hytam-Tech](https://github.com/Hytam-Tech).
+Tongkrongan 9 warga Ngawi yang otaknya isinya Rust semua. Semua kodingan resmi kami nongkrong di [github.com/Hytam-Tech](https://github.com/Hytam-Tech).
 
-## Kenapa Rust?
+## Kenapa Harus Rust?
 
-- **Memory safety tanpa garbage collector** — biar yang pusing cukup developer saat compile, bukan server jam 3 pagi.
-- **Tooling bawaan super rapi** — `cargo fmt`, `cargo clippy`, dan `cargo test` bikin code review jauh lebih santai.
-- **Satu bahasa dari backend sampai browser** — SSR cepat di server, WASM ringan di klien, tanpa framework JS gemuk.
+- **Biar pusing pas compile aja, bukan pas tidur** — kalau server meledak jam 3 pagi, yang kena semprot bukan compiler tapi kita sendiri.
+- **`cargo` udah sepaket** — tinggal `cargo fmt`, `cargo clippy`, `cargo test`, kelar, gak perlu drama config 20 file.
+- **Full-stack satu bahasa** — backend Axum, frontend Leptos WASM, gak perlu sentuh `node_modules` segede gaban.
 
-## Prinsip Engineering
+## Aturan Main di Markas
 
-- **Berani nyenggol, siap-siap dihitamkan** — PR asal-asalan atau sok nyenggol codebase kami? Siap-siap kena review pedas dan langsung dihitamkan di tempat.
-- **Zero `.unwrap()` di jalur kritis** — kalau sampai panic di production, siap tanggung jawab di grup.
-- **Mecut AI sampai kena token limit** — prompt jalan terus sampai muncul *429 rate limit*, tapi hasil akhir tetap wajib lolos audit manusia & `clippy -D warnings`.
-- **Minimalis & open-source** — hindari dependency gemuk; kalau file TOML cukup, tidak perlu database.
+- **Berani nyenggol, siap-siap dihitamkan** — nekat buka PR ngawur atau nyenggol repo kami? Jangan kaget kalau langsung dikeroyok review sama pasukan Sungut Lele dan dihitamkan di tempat.
+- **Haram `.unwrap()` di production** — kalau sampai panic, siap-siap disidang Mas Rusdi di grup.
+- **Mecut AI sampai kena token limit** — AI dicambuk terus sampai nangis *429 rate limit*, tapi kodenya tetep kita cek ulang biar gak malu-maluin.
+- **Gak pake ribet** — selama file TOML masih kuat, ngapain pasang database?
 
-## Sejarah Singkat
+## Cerita Awal
 
-> Berawal dari 9 orang yang hobi ngaku *"males belajar ngoding"*, tapi tiap dini hari tetap betah nongkrong di terminal sambil ngopi dan debat soal lifetime `'a`. Dari iseng eksperimen sampai serius bangun ekosistem sendiri, lahirlah **Hytam Tech** dengan satu pegangan: **Rust On TOP!**.
+> Dulu cuma 9 orang yang tiap hari bilangnya *"males belajar ngoding bang"*, tapi jam 2 pagi masih melek mantengin `tmux`, ngopi bareng Mas Amba sama Mas Fuad, sambil berantem sama borrow checker. Dari iseng lempar-lempar meme jomok di grup sampai keterusan bikin ekosistem sendiri — akhirnya jadi deh **Hytam Tech**. Intinya cuma satu: **Rust On TOP!**

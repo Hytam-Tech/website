@@ -12,10 +12,16 @@ const STACK_CHIPS: [&str; 10] = [
 ];
 
 const TIMELINE: [(&str, &str); 4] = [
-    ("0x01", "init: markas Ngawi resmi dibuka, 9 owner merapat"),
-    ("0x02", "feat: migrasi penuh ke Rust Edition 2024 & tmux"),
-    ("0x03", "chore: ritual harian kejar context window & kopi"),
-    ("HEAD", "release: website resmi live — Rust On TOP!"),
+    (
+        "0x01",
+        "init: Mas Rusdi & 9 owner buka warkop koding di Ngawi",
+    ),
+    (
+        "0x02",
+        "feat: hijrah total ke Rust & tmux, tinggalin JS bloat",
+    ),
+    ("0x03", "chore: rutin mecut AI sampai context window jebol"),
+    ("HEAD", "release: web resmi Hytam Tech live — Rust On TOP!"),
 ];
 
 const AI_QUOTA_BARS: [(&str, f32, &str); 4] = [
@@ -96,11 +102,11 @@ pub fn AboutPage() -> impl IntoView {
                         <dl class="about-kv">
                             <div>
                                 <dt>"HQ"</dt>
-                                <dd>"Ngawi / Remote"</dd>
+                                <dd>"Ngawi / Sungut Lele"</dd>
                             </div>
                             <div>
                                 <dt>"Motto"</dt>
-                                <dd>"Berani nyenggol = hitamkan!"</dd>
+                                <dd>"Nyenggol dikit = hitamkan!"</dd>
                             </div>
                             <div>
                                 <dt>"Engine"</dt>
