@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_meta::Title;
 
-#[server(GetAbout, "/api")]
+#[server(name = GetAbout, prefix = "/api", endpoint = "get_about")]
 pub async fn get_about() -> Result<String, ServerFnError> {
     let about_html = expect_context::<std::sync::Arc<String>>();
     Ok((*about_html).clone())

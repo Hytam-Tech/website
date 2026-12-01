@@ -49,7 +49,7 @@ const ISSUE_LABELS: [&str; 7] = [
     "docs",
 ];
 
-#[server(GetDoc, "/api")]
+#[server(name = GetDoc, prefix = "/api", endpoint = "get_doc")]
 pub async fn get_doc(kind: DocKind) -> Result<DocPayload, ServerFnError> {
     let fetcher = expect_context::<DocFetcher>();
     Ok(fetcher(kind).await)

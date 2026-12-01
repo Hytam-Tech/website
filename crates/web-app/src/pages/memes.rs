@@ -12,7 +12,7 @@ pub type MemesFetcher = std::sync::Arc<
         + Sync,
 >;
 
-#[server(GetMemes, "/api")]
+#[server(name = GetMemes, prefix = "/api", endpoint = "get_memes")]
 pub async fn get_memes() -> Result<MemesPayload, ServerFnError> {
     let fetcher = expect_context::<MemesFetcher>();
     Ok(fetcher().await)

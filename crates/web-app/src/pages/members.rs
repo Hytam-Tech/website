@@ -18,13 +18,13 @@ pub type UserProfileFetcher = std::sync::Arc<
         + Sync,
 >;
 
-#[server(GetMembers, "/api")]
+#[server(name = GetMembers, prefix = "/api", endpoint = "get_members")]
 pub async fn get_members() -> Result<Vec<Member>, ServerFnError> {
     let members = expect_context::<std::sync::Arc<Vec<Member>>>();
     Ok((*members).clone())
 }
 
-#[server(GetMemberProfile, "/api")]
+#[server(name = GetMemberProfile, prefix = "/api", endpoint = "get_member_profile")]
 pub async fn get_member_profile(
     handle: String,
 ) -> Result<Option<GitHubUserProfile>, ServerFnError> {

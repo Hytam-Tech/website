@@ -9,7 +9,7 @@ pub type ReposFetcher = std::sync::Arc<
         + Sync,
 >;
 
-#[server(GetRepos, "/api")]
+#[server(name = GetRepos, prefix = "/api", endpoint = "get_repos")]
 pub async fn get_repos() -> Result<ReposPayload, ServerFnError> {
     let fetcher = expect_context::<ReposFetcher>();
     Ok(fetcher().await)
