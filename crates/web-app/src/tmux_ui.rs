@@ -15,7 +15,7 @@ use leptos_router::{
 
 use crate::{
     app::AppRoutes,
-    boot::{BootOverlay, MatrixOverlay, dismiss_boot_overlay, should_run_boot_sequence},
+    boot::{BootOverlay, MatrixOverlay, dismiss_boot_overlay},
     palette::PaletteDialog,
 };
 
@@ -107,27 +107,19 @@ pub fn TmuxShell() -> impl IntoView {
         show_boot,
     });
 
-    // Run boot sequence once per browser session on `/`, and sync initial theme class.
+    // Sync initial theme class from SSR `<html class="...">`.
     Effect::new(move |_| {
-        if cfg!(feature = "hydrate") {
-            if let Some(root) = leptos::prelude::window()
+        if cfg!(feature = "hydrate")
+            && let Some(root) = leptos::prelude::window()
                 .document()
                 .and_then(|d| d.document_element())
+        {
+            let cls = root.class_name();
+            if let Some(found) = ThemeId::ALL
+                .into_iter()
+                .find(|t| cls.contains(t.css_class()))
             {
-                let cls = root.class_name();
-                if let Some(found) = ThemeId::ALL
-                    .into_iter()
-                    .find(|t| cls.contains(t.css_class()))
-                {
-                    theme.set(found);
-                }
-            }
-            if should_run_boot_sequence() {
-                show_boot.set(true);
-                leptos::prelude::set_timeout(
-                    move || dismiss_boot_overlay(show_boot),
-                    std::time::Duration::from_millis(2600),
-                );
+                theme.set(found);
             }
         }
     });

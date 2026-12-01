@@ -68,12 +68,19 @@ pub fn App() -> impl IntoView {
         <Stylesheet id="hytam-main" href="/style/main.css?v=14"/>
         <Link rel="icon" type_="image/png" href="/media/memes/hytam-logo.png"/>
         <Title text="Hytam Tech"/>
-        <Meta name="description" content="Website resmi Hytam Tech bertema sesi tmux Linux, ditulis full Rust."/>
-        <Meta name="theme-color" content="#000000"/>
+        <Meta name="description" content="Markas resmi Hytam Tech berbasis full Rust & tmux terminal — kenalan dengan 9 admin, repo GitHub live, galeri kelam, dan command palette."/>
+        <Meta name="theme-color" content="#e11d48"/>
+        <Meta property="og:site_name" content="Hytam Tech"/>
+        <Meta property="og:url" content="https://hytamtech.web.id/"/>
         <Meta property="og:title" content="Hytam Tech — Rust On TOP!"/>
-        <Meta property="og:description" content="Sesi tmux markas Hytam Tech: 9 Rustacean Ngawi, GitHub repos, galeri foto, dan panduan kontribusi."/>
+        <Meta property="og:description" content="Markas resmi Hytam Tech berbasis full Rust & tmux terminal — kenalan dengan 9 admin, repo GitHub live, galeri kelam, dan command palette."/>
+        <Meta property="og:image" content="https://hytamtech.web.id/media/memes/og-preview.jpg"/>
+        <Meta property="og:image:type" content="image/jpeg"/>
         <Meta property="og:type" content="website"/>
         <Meta name="twitter:card" content="summary_large_image"/>
+        <Meta name="twitter:title" content="Hytam Tech — Rust On TOP!"/>
+        <Meta name="twitter:description" content="Markas resmi Hytam Tech berbasis full Rust & tmux terminal — kenalan dengan 9 admin, repo GitHub live, galeri kelam, dan command palette."/>
+        <Meta name="twitter:image" content="https://hytamtech.web.id/media/memes/og-preview.jpg"/>
 
         <Router>
             <TmuxShell/>
