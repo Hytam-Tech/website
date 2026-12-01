@@ -43,7 +43,7 @@ pub fn AboutPage() -> impl IntoView {
             <h1 id="about-heading" class="sr-only">"Tentang Hytam Tech"</h1>
 
             <div class="doc-toolbar">
-                <span>"Org: Hytam-Tech · Tagline: Rust On TOP!"</span>
+                <span>"Org: Hytam-Tech · 9 Owners · Open Source"</span>
                 <a
                     href="https://github.com/Hytam-Tech"
                     target="_blank"
@@ -102,7 +102,7 @@ pub fn AboutPage() -> impl IntoView {
                         <dl class="about-kv">
                             <div>
                                 <dt>"HQ"</dt>
-                                <dd>"Ngawi / Sungut Lele"</dd>
+                                <dd>"Indonesia · Remote"</dd>
                             </div>
                             <div>
                                 <dt>"Motto"</dt>
