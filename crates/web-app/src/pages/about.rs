@@ -12,10 +12,7 @@ const STACK_CHIPS: [&str; 10] = [
 ];
 
 const TIMELINE: [(&str, &str); 4] = [
-    (
-        "0x01",
-        "init: organisasi Hytam-Tech resmi berdiri dengan 9 owner",
-    ),
+    ("0x01", "init: Mas Amba siap memimpin Ragnamok"),
     (
         "0x02",
         "feat: standar penuh Rust Edition 2024 + terminal tmux",
@@ -46,7 +43,7 @@ pub fn AboutPage() -> impl IntoView {
             <h1 id="about-heading" class="sr-only">"Tentang Hytam Tech"</h1>
 
             <div class="doc-toolbar">
-                <span>"Org: Hytam-Tech · 9 Owners · Open Source"</span>
+                <span>"Org: Hytam-Tech · Open Source"</span>
                 <a
                     href="https://github.com/Hytam-Tech"
                     target="_blank"
