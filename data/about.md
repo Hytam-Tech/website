@@ -12,9 +12,10 @@
 
 - **Zero `.unwrap()` di jalur kritis** — kalau panic, tanggung sendiri di grup Ngawi.
 - **Tersiksa di compile-time, nyenyak di runtime** — borrow checker adalah sahabat (walau sering debat).
+- **Mecut AI sampai kena token limit** — prompt panjang, context window jebol, tapi hasil tetap di-review pakai `cargo clippy -D warnings`.
 - **Minimalis & cepat** — tanpa dependency gemuk, tanpa database kalau file TOML saja sudah cukup.
 - **Open-source dari lahir** — rapi, terukur, dan bisa diaudit siapa saja.
 
 ## Sejarah Singkat
 
-> Konon berawal dari 9 developer yang bilangnya *"males belajar ngoding"*, tapi jam 2 pagi masih buka `tmux`, debat soal lifetime `'a`, dan ngopi di markas Ngawi. Alih-alih bikin startup ribet, mereka sepakat mendirikan **Hytam Tech** dengan satu doktrin sakral: **"Siap menghitamkan repo!"** dan **"Rust On TOP!"**.
+> Konon berawal dari 9 developer yang bilangnya *"males belajar ngoding"*, tapi jam 2 pagi masih buka `tmux`, debat soal lifetime `'a`, dan ngopi di markas Ngawi. Ritual harian kami sederhana: mecut AI sampai keluar *"rate limit exceeded"*, lalu lanjut berantem sama borrow checker. Alih-alih bikin startup ribet, mereka sepakat mendirikan **Hytam Tech** dengan satu doktrin sakral: **"Siap menghitamkan repo!"** dan **"Rust On TOP!"**.

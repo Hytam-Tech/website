@@ -22,12 +22,19 @@ const TIMELINE: [(&str, &str); 4] = [
     ),
     (
         "0x03",
-        "refactor: migrasi mental ke borrow checker & Rust Edition 2024",
+        "feat: mecut AI sampai kena 429 token limit & compact",
     ),
     (
         "HEAD",
         "release: website SSR + WASM full Rust tanpa JS bloat",
     ),
+];
+
+const AI_QUOTA_BARS: [(&str, &str, &str); 4] = [
+    ("AI Whip", "98%", "98%"),
+    ("Token", "99%", "99% (LIMIT!)"),
+    ("Context", "94%", "94% (COMPACT)"),
+    ("Ngopi", "100%", "100%"),
 ];
 
 /// Window `3:about`: `cat README.md` + Hytam Tech story, org stats, stack, & timeline.
@@ -143,6 +150,27 @@ pub fn AboutPage() -> impl IntoView {
                                 })
                                 .collect_view()}
                         </ul>
+                    </div>
+
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ ai-quota --live"</p>
+                        <div class="htop-meters">
+                            {AI_QUOTA_BARS
+                                .into_iter()
+                                .map(|(label, width, text)| {
+                                    let style = format!("width: {width};");
+                                    view! {
+                                        <div class="htop-meter">
+                                            <span class="htop-meter-label">{label}</span>
+                                            <div class="htop-bar">
+                                                <div class="htop-bar-fill" style=style></div>
+                                            </div>
+                                            <span class="htop-meter-val">{text}</span>
+                                        </div>
+                                    }
+                                })
+                                .collect_view()}
+                        </div>
                     </div>
                 </aside>
             </div>
