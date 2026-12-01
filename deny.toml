@@ -1,10 +1,6 @@
 [advisories]
 version = 2
 yanked = "warn"
-ignore = [
-    # Transitive proc-macro crate (`paste` 1.0.15); unmaintained notice only, zero vulnerabilities.
-    "RUSTSEC-2024-0436",
-]
 
 [licenses]
 version = 2
@@ -14,12 +10,13 @@ allow = [
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
     "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
     "ISC",
     "Unicode-3.0",
     "Zlib",
     "MPL-2.0",
     "CDLA-Permissive-2.0",
-    "OpenSSL",
 ]
 
 [bans]
