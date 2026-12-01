@@ -1,6 +1,10 @@
 [advisories]
 version = 2
 yanked = "warn"
+ignore = [
+    # Transitive proc-macro crate (`paste` 1.0.15); unmaintained notice only, zero vulnerabilities.
+    "RUSTSEC-2024-0436",
+]
 
 [licenses]
 version = 2

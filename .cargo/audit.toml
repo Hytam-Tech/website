@@ -1,0 +1,3 @@
+[advisories]
+# Transitive proc-macro crate (`paste` 1.0.15) archived by upstream; unmaintained notice only, zero vulnerabilities.
+ignore = ["RUSTSEC-2024-0436"]
