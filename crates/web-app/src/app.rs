@@ -65,7 +65,7 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
 
     view! {
-        <Stylesheet id="hytam-main" href="/style/main.css?v=11"/>
+        <Stylesheet id="hytam-main" href="/style/main.css?v=12"/>
         <Link rel="icon" type_="image/png" href="/media/memes/hytam-logo.png"/>
         <Title text="Hytam Tech"/>
         <Meta name="description" content="Website resmi Hytam Tech bertema sesi tmux Linux, ditulis full Rust."/>

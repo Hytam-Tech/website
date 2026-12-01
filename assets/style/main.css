@@ -1835,6 +1835,30 @@ kbd {
     margin: 0.4rem 0 0.6rem 0;
   }
 
+  .home-grid {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-art {
+    position: absolute;
+    inset: auto -1rem 0 auto;
+    margin: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
+  .home-mascot-img {
+    height: 15rem;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    transform: none;
+  }
+
   .home-heading {
     font-size: 1.35rem;
   }
@@ -1859,46 +1883,89 @@ kbd {
   .tmux-status-bar {
     height: auto;
     flex-wrap: wrap;
-    gap: 0.35rem 0.5rem;
-    padding: 0.4rem 0.55rem max(0.4rem, env(safe-area-inset-bottom));
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+    padding: 0.4rem 0.5rem max(0.4rem, env(safe-area-inset-bottom));
   }
 
   .tmux-status-left {
-    width: 100%;
-    min-width: 0;
-    gap: 0.4rem;
+    display: contents;
   }
 
   .tmux-windows {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow-x: auto;
-    flex-wrap: nowrap;
+    order: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.25rem;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
   }
 
   .tmux-win-tab {
-    flex: 0 0 auto;
-    font-size: 0.78rem;
-    padding: 0.2rem 0.45rem;
+    text-align: center;
+    font-size: 0.76rem;
+    padding: 0.24rem 0.25rem;
+    background: var(--bg-pane);
+    border: 1px solid var(--border);
+  }
+
+  .tmux-win-tab--active {
+    border-color: var(--border-active);
+  }
+
+  .tmux-session-badge {
+    order: 2;
+    font-size: 0.76rem;
+    padding: 0.12rem 0.4rem;
   }
 
   .tmux-status-right {
     display: flex;
-    order: 2;
-    font-size: 0.78rem;
+    order: 3;
+    font-size: 0.76rem;
     margin-right: auto;
+    gap: 0.4rem;
   }
 
   .tmux-status-keys {
-    order: 3;
-    gap: 0.3rem;
+    order: 4;
+    gap: 0.25rem;
   }
 
   .tmux-status-keys .tmux-vkey {
-    padding: 0.2rem 0.45rem;
-    font-size: 0.78rem;
+    padding: 0.18rem 0.42rem;
+    font-size: 0.76rem;
+  }
+
+  .htop-table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .htop-table th:nth-child(1),
+  .htop-table td:nth-child(1),
+  .htop-table th:nth-child(4),
+  .htop-table td:nth-child(4),
+  .htop-table th:nth-child(5),
+  .htop-table td:nth-child(5) {
+    display: none;
+  }
+
+  .htop-table th:nth-child(2),
+  .htop-table td:nth-child(2) {
+    width: 58%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .htop-table th:nth-child(3),
+  .htop-table td:nth-child(3) {
+    width: 42%;
+  }
+
+  .htop-footer {
+    font-size: 0.74rem;
+    gap: 0.35rem;
   }
 
   .gh-stats-grid {
@@ -1924,6 +1991,24 @@ kbd {
   .members-toolbar {
     padding: 0.45rem 0.55rem;
     gap: 0.45rem;
+  }
+
+  .meme-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .meme-toolbar .members-sort-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.1rem;
+  }
+
+  .meme-toolbar .tmux-vkey {
+    flex-shrink: 0;
+    font-size: 0.78rem;
   }
 
   .about-kv div {
