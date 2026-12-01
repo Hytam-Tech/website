@@ -1,6 +1,6 @@
 # Tentang Hytam Tech
 
-Tongkrongan 9 warga Ngawi yang otaknya isinya Rust semua. Semua kodingan resmi kami nongkrong di [github.com/Hytam-Tech](https://github.com/Hytam-Tech).
+Kumpulan admin dan member Hytam Tech yang siap menghitamkan dunia tech dengan Rust. Semua repositori publik kami hidup di [github.com/Hytam-Tech](https://github.com/Hytam-Tech).
 
 ## Kenapa Harus Rust?
 

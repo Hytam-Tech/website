@@ -14,21 +14,24 @@ const STACK_CHIPS: [&str; 10] = [
 const TIMELINE: [(&str, &str); 4] = [
     (
         "0x01",
-        "init: Mas Rusdi & 9 owner buka warkop koding di Ngawi",
+        "init: organisasi Hytam-Tech resmi berdiri dengan 9 owner",
     ),
     (
         "0x02",
-        "feat: hijrah total ke Rust & tmux, tinggalin JS bloat",
+        "feat: standar penuh Rust Edition 2024 + terminal tmux",
     ),
-    ("0x03", "chore: rutin mecut AI sampai context window jebol"),
-    ("HEAD", "release: web resmi Hytam Tech live — Rust On TOP!"),
+    ("0x03", "perf: zero JS framework, SSR cepat + WASM ringan"),
+    (
+        "HEAD",
+        "release: siap menghitamkan dunia tech — Rust On TOP!",
+    ),
 ];
 
 const AI_QUOTA_BARS: [(&str, f32, &str); 4] = [
-    ("AI Whip", 98.0, "98%"),
+    ("Prompt", 96.0, "96% BURN"),
     ("Token", 99.0, "99% LIMIT"),
     ("Context", 94.0, "94% COMPACT"),
-    ("Ngopi", 100.0, "100%"),
+    ("Quota", 100.0, "429 RESET"),
 ];
 
 /// Window `3:about`: `cat README.md` + Hytam Tech story, org stats, stack, & timeline.
