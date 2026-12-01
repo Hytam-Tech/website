@@ -38,7 +38,7 @@ pub fn AboutPage() -> impl IntoView {
 
     view! {
         <section class="about-page" aria-labelledby="about-heading">
-            <Title text="3:about — Hytam Tech"/>
+            <Title text="About — Hytam Tech"/>
             <p class="tmux-prompt">"guest@hytam:~$ cat README.md"</p>
             <h1 id="about-heading" class="sr-only">"Tentang Hytam Tech"</h1>
 

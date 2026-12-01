@@ -31,7 +31,7 @@ pub fn ReposPage() -> impl IntoView {
 
     view! {
         <section class="repos-page" aria-labelledby="repos-heading">
-            <Title text="2:repos — Hytam Tech"/>
+            <Title text="Repos — Hytam Tech"/>
             <p class="tmux-prompt">{prompt}</p>
             <h1 id="repos-heading" class="sr-only">"Repositori Publik Hytam Tech"</h1>
 

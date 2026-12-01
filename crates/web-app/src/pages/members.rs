@@ -62,7 +62,7 @@ pub fn MembersPage() -> impl IntoView {
 
     view! {
         <section class="members-page" aria-labelledby="members-heading">
-            <Title text="1:members — Hytam Tech"/>
+            <Title text="Members — Hytam Tech"/>
             <p class="tmux-prompt">"guest@hytam:~$ htop -u hytam-owners"</p>
             <h1 id="members-heading" class="sr-only">"Daftar 9 Owner Hytam Tech"</h1>
 

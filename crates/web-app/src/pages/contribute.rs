@@ -62,11 +62,11 @@ pub fn ContributePage(#[prop(default = DocKind::Contributing)] doc: DocKind) -> 
 
     let (title_text, prompt) = match doc {
         DocKind::Contributing => (
-            "5:contribute — Hytam Tech",
+            "Contribute — Hytam Tech",
             "guest@hytam:~$ cat .github/CONTRIBUTING.md",
         ),
         DocKind::Security => (
-            "5:security — Hytam Tech",
+            "Security — Hytam Tech",
             "guest@hytam:~$ cat .github/SECURITY.md",
         ),
     };

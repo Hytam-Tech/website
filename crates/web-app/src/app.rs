@@ -67,7 +67,7 @@ pub fn App() -> impl IntoView {
     view! {
         <Stylesheet id="hytam-main" href="/style/main.css?v=8"/>
         <Link rel="icon" type_="image/png" href="/media/memes/hytam-logo.png"/>
-        <Title text="Hytam Tech — Rust On TOP!"/>
+        <Title text="Hytam Tech"/>
         <Meta name="description" content="Website resmi Hytam Tech bertema sesi tmux Linux, ditulis full Rust."/>
         <Meta name="theme-color" content="#000000"/>
         <Meta property="og:title" content="Hytam Tech — Rust On TOP!"/>
@@ -113,6 +113,7 @@ fn HomePage() -> impl IntoView {
 
     view! {
         <section class="home-grid" aria-labelledby="home-heading">
+            <Title text="Home — Hytam Tech"/>
             <div class="home-copy">
                 <p class="tmux-prompt">"guest@hytam:~$ ssh markas@hytam.tech"</p>
                 <pre class="tmux-ascii" aria-hidden="true">{HYTAM_ASCII}</pre>
