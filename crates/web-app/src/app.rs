@@ -150,7 +150,7 @@ fn HomePage() -> impl IntoView {
                     <li>
                         <a href="/gallery" class="home-menu-item">
                             <span class="home-menu-key">"4:gallery"</span>
-                            <span class="home-menu-desc">"— ls -la ~/gallery (koleksi foto resmi warga markas)"</span>
+                            <span class="home-menu-desc">"— ls -la ~/gallery (foto kenangan kelam para admin)"</span>
                         </a>
                     </li>
                     <li>
