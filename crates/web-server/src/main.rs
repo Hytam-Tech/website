@@ -40,8 +40,8 @@ async fn main() -> anyhow::Result<()> {
     ));
 
     let leptos_options = match get_configuration(None) {
-        Ok(conf) => conf.leptos_options,
-        Err(_) => LeptosOptions::builder()
+        Ok(conf) if !conf.leptos_options.output_name.trim().is_empty() => conf.leptos_options,
+        _ => LeptosOptions::builder()
             .output_name("hytam-website")
             .site_root("target/site")
             .site_pkg_dir("pkg")

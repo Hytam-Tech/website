@@ -13,7 +13,12 @@ pub async fn serve_embedded(prefix: &'static str, Path(rel): Path<String>) -> im
         return StatusCode::NOT_FOUND.into_response();
     }
     let key = format!("{prefix}/{trimmed}");
-    match get(&key) {
+    let found = get(&key).or_else(|| {
+        (key == "pkg/hytam-website_bg.wasm")
+            .then(|| get("pkg/hytam-website.wasm"))
+            .flatten()
+    });
+    match found {
         Some((mime, bytes)) => (
             StatusCode::OK,
             [
