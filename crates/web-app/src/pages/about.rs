@@ -7,7 +7,30 @@ pub async fn get_about() -> Result<String, ServerFnError> {
     Ok((*about_html).clone())
 }
 
-/// Window `3:about`: `cat README.md` + Hytam Tech story & why Rust.
+const STACK_CHIPS: [&str; 10] = [
+    "Rust", "Axum", "Leptos", "Tokio", "WASM", "Tower", "Moka", "Docker", "Linux", "tmux",
+];
+
+const TIMELINE: [(&str, &str); 4] = [
+    (
+        "0x01",
+        "init: 9 owner ngaku males ngoding tapi langsung buka tmux",
+    ),
+    (
+        "0x02",
+        "feat: deklarasi doktrin \"Siap menghitamkan codebase!\"",
+    ),
+    (
+        "0x03",
+        "refactor: migrasi mental ke borrow checker & Rust Edition 2024",
+    ),
+    (
+        "HEAD",
+        "release: website SSR + WASM full Rust tanpa JS bloat",
+    ),
+];
+
+/// Window `3:about`: `cat README.md` + Hytam Tech story, org stats, stack, & timeline.
 #[component]
 pub fn AboutPage() -> impl IntoView {
     let about_res = OnceResource::new(get_about());
@@ -29,25 +52,99 @@ pub fn AboutPage() -> impl IntoView {
                 </a>
             </div>
 
-            <Suspense fallback=move || view! { <p class="tmux-muted">"loading README.md..."</p> }>
-                {move || {
-                    about_res.get().map(|res| match res {
-                        Err(err) => view! {
-                            <p class="tmux-danger">{format!("gagal memuat about.md: {err}")}</p>
-                        }
-                        .into_any(),
-                        Ok(html) => view! {
-                            <article class="md-body" inner_html=html/>
-                        }
-                        .into_any(),
-                    })
-                }}
-            </Suspense>
+            <div class="about-grid">
+                <div class="about-main">
+                    <Suspense fallback=move || view! { <p class="tmux-muted">"loading README.md..."</p> }>
+                        {move || {
+                            about_res.get().map(|res| match res {
+                                Err(err) => view! {
+                                    <p class="tmux-danger">{format!("gagal memuat about.md: {err}")}</p>
+                                }
+                                .into_any(),
+                                Ok(html) => view! {
+                                    <article class="md-body" inner_html=html/>
+                                }
+                                .into_any(),
+                            })
+                        }}
+                    </Suspense>
 
-            <div class="member-actions">
-                <a href="/members" class="tmux-vkey">"1:members"</a>
-                <a href="/repos" class="tmux-vkey">"2:repos"</a>
-                <a href="/contribute" class="tmux-vkey">"5:contribute"</a>
+                    <div class="member-actions">
+                        <a href="/members" class="tmux-vkey">"1:members"</a>
+                        <a href="/repos" class="tmux-vkey">"2:repos"</a>
+                        <a href="/memes" class="tmux-vkey">"4:memes"</a>
+                        <a href="/contribute" class="tmux-vkey">"5:contribute"</a>
+                    </div>
+                </div>
+
+                <aside class="about-aside" aria-label="Ringkasan organisasi Hytam Tech">
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ orgctl status --org Hytam-Tech"</p>
+                        <div class="gh-stats-grid">
+                            <div class="gh-stat-box">
+                                <span class="gh-stat-val">"9"</span>
+                                <span class="gh-stat-lbl">"Owners"</span>
+                            </div>
+                            <div class="gh-stat-box">
+                                <span class="gh-stat-val">"100%"</span>
+                                <span class="gh-stat-lbl">"Rust"</span>
+                            </div>
+                            <div class="gh-stat-box">
+                                <span class="gh-stat-val">"2024"</span>
+                                <span class="gh-stat-lbl">"Edition"</span>
+                            </div>
+                            <div class="gh-stat-box">
+                                <span class="gh-stat-val">"0"</span>
+                                <span class="gh-stat-lbl">"JS Frmwk"</span>
+                            </div>
+                        </div>
+                        <dl class="about-kv">
+                            <div>
+                                <dt>"HQ"</dt>
+                                <dd>"Ngawi / Remote"</dd>
+                            </div>
+                            <div>
+                                <dt>"Motto"</dt>
+                                <dd>"Siap menghitamkan repo!"</dd>
+                            </div>
+                            <div>
+                                <dt>"Engine"</dt>
+                                <dd>"Axum + Leptos SSR/WASM"</dd>
+                            </div>
+                            <div>
+                                <dt>"License"</dt>
+                                <dd>"MIT OR Apache-2.0"</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ cargo tree --depth 1"</p>
+                        <div class="member-stack">
+                            {STACK_CHIPS
+                                .into_iter()
+                                .map(|chip| view! { <span class="member-chip">{chip}</span> })
+                                .collect_view()}
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <p class="tmux-prompt">"$ git log --reverse --oneline"</p>
+                        <ul class="about-timeline">
+                            {TIMELINE
+                                .into_iter()
+                                .map(|(hash, msg)| {
+                                    view! {
+                                        <li>
+                                            <span class="about-hash">{hash}</span>
+                                            <span>{msg}</span>
+                                        </li>
+                                    }
+                                })
+                                .collect_view()}
+                        </ul>
+                    </div>
+                </aside>
             </div>
         </section>
     }
