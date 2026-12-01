@@ -10,18 +10,32 @@ fn main() {
 
     let mut entries = Vec::new();
     if assets_root.is_dir() {
-        collect_files(&assets_root, &assets_root, &mut entries);
+        collect_files(
+            &assets_root,
+            &assets_root,
+            "",
+            "/../../assets/",
+            &mut entries,
+        );
     }
+
+    let pkg_root = manifest_dir.join("vercel-pkg");
+    println!("cargo:rerun-if-changed=vercel-pkg");
+    if pkg_root.is_dir() {
+        collect_files(&pkg_root, &pkg_root, "pkg/", "/vercel-pkg/", &mut entries);
+    }
+
     entries.sort_by(|a, b| a.0.cmp(&b.0));
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let mut code = String::from(
         "pub fn get(path: &str) -> Option<(&'static str, &'static [u8])> {\n    match path {\n",
     );
-    for (rel_posix, mime) in &entries {
+    for (rel_posix, inc_rel, mime) in &entries {
         let escaped_key = rel_posix.escape_default();
+        let escaped_inc = inc_rel.escape_default();
         code.push_str(&format!(
-            "        \"{escaped_key}\" => Some((\"{mime}\", include_bytes!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/../../assets/{escaped_key}\")))),\n"
+            "        \"{escaped_key}\" => Some((\"{mime}\", include_bytes!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"{escaped_inc}\")))),\n"
         ));
     }
     code.push_str("        _ => None,\n    }\n}\n");
@@ -29,7 +43,13 @@ fn main() {
     fs::write(out_dir.join("embedded_assets.rs"), code).expect("write embedded_assets.rs");
 }
 
-fn collect_files(root: &Path, dir: &Path, out: &mut Vec<(String, &'static str)>) {
+fn collect_files(
+    root: &Path,
+    dir: &Path,
+    key_prefix: &str,
+    inc_prefix: &str,
+    out: &mut Vec<(String, String, &'static str)>,
+) {
     let Ok(read_dir) = fs::read_dir(dir) else {
         return;
     };
@@ -43,7 +63,7 @@ fn collect_files(root: &Path, dir: &Path, out: &mut Vec<(String, &'static str)>)
         }
         if path.is_dir() {
             println!("cargo:rerun-if-changed={}", path.display());
-            collect_files(root, &path, out);
+            collect_files(root, &path, key_prefix, inc_prefix, out);
         } else if path.is_file() {
             println!("cargo:rerun-if-changed={}", path.display());
             let Ok(rel) = path.strip_prefix(root) else {
@@ -54,7 +74,11 @@ fn collect_files(root: &Path, dir: &Path, out: &mut Vec<(String, &'static str)>)
                 .map(|c| c.as_os_str().to_string_lossy())
                 .collect::<Vec<_>>()
                 .join("/");
-            out.push((rel_posix, mime_for(&path)));
+            out.push((
+                format!("{key_prefix}{rel_posix}"),
+                format!("{inc_prefix}{rel_posix}"),
+                mime_for(&path),
+            ));
         }
     }
 }
